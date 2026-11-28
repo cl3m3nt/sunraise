@@ -34,6 +34,7 @@ from config import build_google_config, build_google_react_config
 from config import build_openai_system_prompt
 from config import build_openllm_system_prompt
 from config import build_mistral_system_prompt
+from config import build_system_with_mcp
 
 from skills_loader import get_skills
 from skills_loader import SKILLS_DIR
@@ -168,24 +169,24 @@ if __name__ == "__main__":
             }
 
             # Executing get_tools fom MCPManager
-            tool_result_greetings = mcp_manager_greetings.get_tools()
-            for t in tool_result_greetings:
+            greetings_tools = mcp_manager_greetings.get_tools()
+            for t in greetings_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_anthropic(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_arithm = mcp_manager_arithm.get_tools()
+            arithm_tools = mcp_manager_arithm.get_tools()
             # print(tool_result_arithm)
-            for t in tool_result_arithm:
+            for t in arithm_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_anthropic(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_calendar = mcp_manager_calendar.get_tools()
+            calendar_tools = mcp_manager_calendar.get_tools()
             # print(tool_result_calendar)
-            for t in tool_result_calendar:
+            for t in calendar_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_anthropic(t)
                 tools.append(mcp_tool)
@@ -196,44 +197,21 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
+            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
+
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
+
             if react is not None:
 
-                REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
                 print(
                     "\n"
                     + "--------------- BUILDING System instruction with MCP ----------------"
@@ -245,43 +223,6 @@ if __name__ == "__main__":
                 )
 
             else:
-
-                SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
 
                 print(
                     "\n"
@@ -378,24 +319,24 @@ if __name__ == "__main__":
             }
 
             # Executing get_tools fom MCPManager
-            tool_result_greetings = mcp_manager_greetings.get_tools()
-            for t in tool_result_greetings:
+            greetings_tools = mcp_manager_greetings.get_tools()
+            for t in greetings_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_google(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_arithm = mcp_manager_arithm.get_tools()
+            arithm_tools = mcp_manager_arithm.get_tools()
             # print(tool_result_arithm)
-            for t in tool_result_arithm:
+            for t in arithm_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_google(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_calendar = mcp_manager_calendar.get_tools()
+            calendar_tools = mcp_manager_calendar.get_tools()
             # print(tool_result_calendar)
-            for t in tool_result_calendar:
+            for t in calendar_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_google(t)
                 tools.append(mcp_tool)
@@ -406,47 +347,25 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
+            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
+
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
+
             # ------------------------------------
             # GOOGLE SYSTEM INSTRUCTION
             # ------------------------------------
 
             if react is not None:
-                REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
 
-                for t in tool_result_greetings:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
                 print(
                     "\n"
                     + "--------------- BUILDING System instruction with MCP ----------------"
@@ -458,42 +377,6 @@ if __name__ == "__main__":
                 )
 
             else:
-                SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
 
                 print(
                     "\n"
@@ -562,24 +445,24 @@ if __name__ == "__main__":
             }
 
             # Executing get_tools fom MCPManager
-            tool_result_greetings = mcp_manager_greetings.get_tools()
-            for t in tool_result_greetings:
+            greetings_tools = mcp_manager_greetings.get_tools()
+            for t in greetings_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_openllm(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_arithm = mcp_manager_arithm.get_tools()
+            arithm_tools = mcp_manager_arithm.get_tools()
             # print(tool_result_arithm)
-            for t in tool_result_arithm:
+            for t in arithm_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_openllm(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_calendar = mcp_manager_calendar.get_tools()
+            calendar_tools = mcp_manager_calendar.get_tools()
             # print(tool_result_calendar)
-            for t in tool_result_calendar:
+            for t in calendar_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_openllm(t)
                 tools.append(mcp_tool)
@@ -590,44 +473,21 @@ if __name__ == "__main__":
                 tools_name.append(t["function"]["name"])
             logger.info(tools_name)
 
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
+            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
+
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
+
             if react is not None:
 
-                REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
                 print(
                     "\n"
                     + "--------------- BUILDING System instruction with MCP ----------------"
@@ -637,42 +497,6 @@ if __name__ == "__main__":
                 openllm_config = REACT_SYSTEM_INSTRUCTION_WITH_MCP
 
             else:
-                SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
 
                 print(
                     "\n"
@@ -741,24 +565,24 @@ if __name__ == "__main__":
             }
 
             # Executing get_tools fom MCPManager
-            tool_result_greetings = mcp_manager_greetings.get_tools()
-            for t in tool_result_greetings:
+            greetings_tools = mcp_manager_greetings.get_tools()
+            for t in greetings_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_mistral(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_arithm = mcp_manager_arithm.get_tools()
+            arithm_tools = mcp_manager_arithm.get_tools()
             # print(tool_result_arithm)
-            for t in tool_result_arithm:
+            for t in arithm_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_mistral(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_calendar = mcp_manager_calendar.get_tools()
+            calendar_tools = mcp_manager_calendar.get_tools()
             # print(tool_result_calendar)
-            for t in tool_result_calendar:
+            for t in calendar_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_mistral(t)
                 tools.append(mcp_tool)
@@ -769,47 +593,24 @@ if __name__ == "__main__":
                 tools_name.append(t["function"]["name"])
             logger.info(tools_name)
 
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
+            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
+
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
+
             # ------------------------------------
             # MISTRAL SYSTEM INSTRUCTION
             # ------------------------------------
 
             if react is not None:
-                REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
                 print(
                     "\n"
                     + "--------------- BUILDING System instruction with MCP ----------------"
@@ -819,42 +620,6 @@ if __name__ == "__main__":
                 mistral_config = REACT_SYSTEM_INSTRUCTION_WITH_MCP
 
             else:
-                SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
 
                 print(
                     "\n"
@@ -924,24 +689,24 @@ if __name__ == "__main__":
             }
 
             # Executing get_tools fom MCPManager
-            tool_result_greetings = mcp_manager_greetings.get_tools()
-            for t in tool_result_greetings:
+            greetings_tools = mcp_manager_greetings.get_tools()
+            for t in greetings_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_openai(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_arithm = mcp_manager_arithm.get_tools()
+            arithm_tools = mcp_manager_arithm.get_tools()
             # print(tool_result_arithm)
-            for t in tool_result_arithm:
+            for t in arithm_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_openai(t)
                 tools.append(mcp_tool)
 
             # Executing get_tools fom MCPManager
-            tool_result_calendar = mcp_manager_calendar.get_tools()
+            calendar_tools = mcp_manager_calendar.get_tools()
             # print(tool_result_calendar)
-            for t in tool_result_calendar:
+            for t in calendar_tools:
                 # print(t["description"])
                 mcp_tool = prepare_mcp_openai(t)
                 tools.append(mcp_tool)
@@ -952,44 +717,21 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
+            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
+
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
+
             if react is not None:
 
-                REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
                 print(
                     "\n"
                     + "--------------- BUILDING System instruction with MCP ----------------"
@@ -1000,43 +742,6 @@ if __name__ == "__main__":
                     REACT_SYSTEM_INSTRUCTION_WITH_MCP, skills
                 )
             else:
-
-                SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-
-                for t in tool_result_greetings:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                for t in tool_result_arithm:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-
-                for t in tool_result_calendar:
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP
-                        + "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
 
                 print(
                     "\n"

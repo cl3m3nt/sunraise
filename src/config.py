@@ -237,3 +237,30 @@ def build_mistral_system_prompt(system_instruction, skills):
     system_prompt = {"role": "system", "content": system_instruction}
 
     return system_prompt
+
+
+def build_system_with_mcp(system_config, react_system_config, mcp_servers_tools):
+
+    system_config_with_mcp = system_config
+    react_system_config_with_mcp = react_system_config
+
+    # loop over mcp servers
+    for mcp_server_tools in mcp_servers_tools:
+
+        # loop over mpc server tools
+        for t in mcp_server_tools:
+            mcp_instruction = (
+                "\n"
+                + "You can "
+                + t["description"]
+                + " "
+                + "with "
+                + t["name"]
+                + " tool."
+            )
+            system_config_with_mcp = system_config_with_mcp + mcp_instruction
+            react_system_config_with_mcp = (
+                react_system_config_with_mcp + mcp_instruction
+            )
+
+    return system_config_with_mcp, react_system_config_with_mcp
