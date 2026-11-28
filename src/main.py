@@ -34,6 +34,7 @@ from config import build_google_config, build_google_react_config
 from config import build_openai_system_prompt
 from config import build_openllm_system_prompt
 from config import build_mistral_system_prompt
+from config import build_system_with_mcp
 
 from skills_loader import get_skills
 from skills_loader import SKILLS_DIR
@@ -196,31 +197,18 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
-            mpc_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
 
-            # loop over mcp servers
-            for mcp_server_tools in mpc_servers_tools:
-
-                # loop over mpc server tools
-                for t in mcp_server_tools:
-                    mcp_instruction = (
-                        "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
 
             if react is not None:
 
@@ -359,31 +347,18 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
-            mpc_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
 
-            # loop over mcp servers
-            for mcp_server_tools in mpc_servers_tools:
-
-                # loop over mpc server tools
-                for t in mcp_server_tools:
-                    mcp_instruction = (
-                        "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
 
             # ------------------------------------
             # GOOGLE SYSTEM INSTRUCTION
@@ -498,31 +473,18 @@ if __name__ == "__main__":
                 tools_name.append(t["function"]["name"])
             logger.info(tools_name)
 
-            mpc_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
 
-            # loop over mcp servers
-            for mcp_server_tools in mpc_servers_tools:
-
-                # loop over mpc server tools
-                for t in mcp_server_tools:
-                    mcp_instruction = (
-                        "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
 
             if react is not None:
 
@@ -631,31 +593,18 @@ if __name__ == "__main__":
                 tools_name.append(t["function"]["name"])
             logger.info(tools_name)
 
-            mpc_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
 
-            # loop over mcp servers
-            for mcp_server_tools in mpc_servers_tools:
-
-                # loop over mpc server tools
-                for t in mcp_server_tools:
-                    mcp_instruction = (
-                        "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
 
             # ------------------------------------
             # MISTRAL SYSTEM INSTRUCTION
@@ -768,31 +717,18 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
-            mpc_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
 
-            # loop over mcp servers
-            for mcp_server_tools in mpc_servers_tools:
-
-                # loop over mpc server tools
-                for t in mcp_server_tools:
-                    mcp_instruction = (
-                        "\n"
-                        + "You can "
-                        + t["description"]
-                        + " "
-                        + "with "
-                        + t["name"]
-                        + " tool."
-                    )
-                    SYSTEM_INSTRUCTION_WITH_MCP = (
-                        SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                        REACT_SYSTEM_INSTRUCTION_WITH_MCP + mcp_instruction
-                    )
+            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+                build_system_with_mcp(
+                    SYSTEM_INSTRUCTION_WITH_MCP,
+                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                    mcp_servers_tools,
+                )
+            )
 
             if react is not None:
 
