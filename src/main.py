@@ -39,16 +39,17 @@ from config import build_system_with_mcp
 from skills_loader import get_skills
 from skills_loader import SKILLS_DIR
 
-from mcp_client import MCPClient
-from mcp_manager import MCPManager
-from prepare_mcp_tools import (
-    prepare_mcp_google,
-    prepare_mcp_mistral,
-    prepare_mcp_anthropic,
-    prepare_mcp_openai,
-    prepare_mcp_openllm,
+from mcp_config import (
+    mcp_manager_greetings,
+    mcp_manager_arithm,
+    mcp_manager_calendar,
+    mcp_managers,
+    add_mcp_servers_tools_anthropic,
+    add_mcp_servers_tools_google,
+    add_mcp_servers_tools_openllm,
+    add_mcp_servers_tools_mistral,
+    add_mcp_servers_tools_openai,
 )
-
 
 from conversation import (
     save_conversation,
@@ -135,69 +136,21 @@ if __name__ == "__main__":
             # ------------------------------------
             # MCP SUBSECTION
             # ------------------------------------
-            # creating mcp client
-            mcp_client_greetings = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_greetings = MCPManager("greetings", mcp_client_greetings)
-            # defining the mcp server module path
-            mcp_server_path_greetings = "./mcp_servers/greetings/server.py"
 
-            # creating mcp client
-            mcp_client_arithm = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_arithm = MCPManager("arithm", mcp_client_arithm)
-            # defining the mcp server module path
-            mcp_server_path_arithm = "./mcp_servers/arithm/server.py"
-
-            # creating mcp client
-            mcp_client_calendar = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_calendar = MCPManager("calendar", mcp_client_calendar)
-            # defining the mcp server module path
-            mcp_server_path_calendar = "./mcp_servers/calendar/server.py"
-
-            print("\n" + "--------------- STARTING MCP Manager(s) ---------------")
-            # starting the MCP servers
-            result_greetings = mcp_manager_greetings.start(mcp_server_path_greetings)
-            result_arithm = mcp_manager_arithm.start(mcp_server_path_arithm)
-            result_calendar = mcp_manager_calendar.start(mcp_server_path_calendar)
-
-            mcp_managers = {
-                mcp_manager_greetings.name: mcp_manager_greetings,
-                mcp_manager_arithm.name: mcp_manager_arithm,
-                mcp_manager_calendar.name: mcp_manager_calendar,
-            }
-
-            # Executing get_tools fom MCPManager
+            # Executing get_tools fom MCPManagers
             greetings_tools = mcp_manager_greetings.get_tools()
-            for t in greetings_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_anthropic(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             arithm_tools = mcp_manager_arithm.get_tools()
-            # print(tool_result_arithm)
-            for t in arithm_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_anthropic(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             calendar_tools = mcp_manager_calendar.get_tools()
-            # print(tool_result_calendar)
-            for t in calendar_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_anthropic(t)
-                tools.append(mcp_tool)
+
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            add_mcp_servers_tools_anthropic(mcp_servers_tools, tools)
 
             print("\n" + "--------------- LISTING local + mcp Tools ---------------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["name"])
             logger.info(tools_name)
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
@@ -285,61 +238,13 @@ if __name__ == "__main__":
             # ------------------------------------
             # MCP SUBSECTION
             # ------------------------------------
-            # creating mcp client
-            mcp_client_greetings = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_greetings = MCPManager("greetings", mcp_client_greetings)
-            # defining the mcp server module path
-            mcp_server_path_greetings = "./mcp_servers/greetings/server.py"
-
-            # creating mcp client
-            mcp_client_arithm = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_arithm = MCPManager("arithm", mcp_client_arithm)
-            # defining the mcp server module path
-            mcp_server_path_arithm = "./mcp_servers/arithm/server.py"
-
-            # creating mcp client
-            mcp_client_calendar = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_calendar = MCPManager("calendar", mcp_client_calendar)
-            # defining the mcp server module path
-            mcp_server_path_calendar = "./mcp_servers/calendar/server.py"
-
-            print("\n" + "--------------- STARTING MCP Manager(s) ---------------")
-            # starting the MCP servers
-            result_greetings = mcp_manager_greetings.start(mcp_server_path_greetings)
-            result_arithm = mcp_manager_arithm.start(mcp_server_path_arithm)
-            result_calendar = mcp_manager_calendar.start(mcp_server_path_calendar)
-
-            mcp_managers = {
-                mcp_manager_greetings.name: mcp_manager_greetings,
-                mcp_manager_arithm.name: mcp_manager_arithm,
-                mcp_manager_calendar.name: mcp_manager_calendar,
-            }
-
-            # Executing get_tools fom MCPManager
             greetings_tools = mcp_manager_greetings.get_tools()
-            for t in greetings_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_google(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             arithm_tools = mcp_manager_arithm.get_tools()
-            # print(tool_result_arithm)
-            for t in arithm_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_google(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             calendar_tools = mcp_manager_calendar.get_tools()
-            # print(tool_result_calendar)
-            for t in calendar_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_google(t)
-                tools.append(mcp_tool)
+
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            add_mcp_servers_tools_google(mcp_servers_tools, tools)
 
             print("\n" + "--------------- LISTING local + mcp Tools ---------------")
             tools_name = []
@@ -411,69 +316,19 @@ if __name__ == "__main__":
             # ------------------------------------
             # MCP SUBSECTION
             # ------------------------------------
-            # creating mcp client
-            mcp_client_greetings = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_greetings = MCPManager("greetings", mcp_client_greetings)
-            # defining the mcp server module path
-            mcp_server_path_greetings = "./mcp_servers/greetings/server.py"
-
-            # creating mcp client
-            mcp_client_arithm = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_arithm = MCPManager("arithm", mcp_client_arithm)
-            # defining the mcp server module path
-            mcp_server_path_arithm = "./mcp_servers/arithm/server.py"
-
-            # creating mcp client
-            mcp_client_calendar = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_calendar = MCPManager("calendar", mcp_client_calendar)
-            # defining the mcp server module path
-            mcp_server_path_calendar = "./mcp_servers/calendar/server.py"
-
-            print("\n" + "--------------- STARTING MCP Manager(s) ---------------")
-            # starting the MCP servers
-            result_greetings = mcp_manager_greetings.start(mcp_server_path_greetings)
-            result_arithm = mcp_manager_arithm.start(mcp_server_path_arithm)
-            result_calendar = mcp_manager_calendar.start(mcp_server_path_calendar)
-
-            mcp_managers = {
-                mcp_manager_greetings.name: mcp_manager_greetings,
-                mcp_manager_arithm.name: mcp_manager_arithm,
-                mcp_manager_calendar.name: mcp_manager_calendar,
-            }
-
-            # Executing get_tools fom MCPManager
             greetings_tools = mcp_manager_greetings.get_tools()
-            for t in greetings_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_openllm(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             arithm_tools = mcp_manager_arithm.get_tools()
-            # print(tool_result_arithm)
-            for t in arithm_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_openllm(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             calendar_tools = mcp_manager_calendar.get_tools()
-            # print(tool_result_calendar)
-            for t in calendar_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_openllm(t)
-                tools.append(mcp_tool)
+
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            add_mcp_servers_tools_openllm(mcp_servers_tools, tools)
 
             print("\n" + "--------------- LISTING local + mcp Tools ---------------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["function"]["name"])
             logger.info(tools_name)
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
@@ -531,69 +386,20 @@ if __name__ == "__main__":
             # ------------------------------------
             # MCP SUBSECTION
             # ------------------------------------
-            # creating mcp client
-            mcp_client_greetings = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_greetings = MCPManager("greetings", mcp_client_greetings)
-            # defining the mcp server module path
-            mcp_server_path_greetings = "./mcp_servers/greetings/server.py"
-
-            # creating mcp client
-            mcp_client_arithm = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_arithm = MCPManager("arithm", mcp_client_arithm)
-            # defining the mcp server module path
-            mcp_server_path_arithm = "./mcp_servers/arithm/server.py"
-
-            # creating mcp client
-            mcp_client_calendar = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_calendar = MCPManager("calendar", mcp_client_calendar)
-            # defining the mcp server module path
-            mcp_server_path_calendar = "./mcp_servers/calendar/server.py"
-
-            print("\n" + "--------------- STARTING MCP Manager(s) ---------------")
-            # starting the MCP servers
-            result_greetings = mcp_manager_greetings.start(mcp_server_path_greetings)
-            result_arithm = mcp_manager_arithm.start(mcp_server_path_arithm)
-            result_calendar = mcp_manager_calendar.start(mcp_server_path_calendar)
-
-            mcp_managers = {
-                mcp_manager_greetings.name: mcp_manager_greetings,
-                mcp_manager_arithm.name: mcp_manager_arithm,
-                mcp_manager_calendar.name: mcp_manager_calendar,
-            }
-
-            # Executing get_tools fom MCPManager
+            # Executing get_tools fom MCPManagers
             greetings_tools = mcp_manager_greetings.get_tools()
-            for t in greetings_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_mistral(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             arithm_tools = mcp_manager_arithm.get_tools()
-            # print(tool_result_arithm)
-            for t in arithm_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_mistral(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             calendar_tools = mcp_manager_calendar.get_tools()
-            # print(tool_result_calendar)
-            for t in calendar_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_mistral(t)
-                tools.append(mcp_tool)
+
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            add_mcp_servers_tools_mistral(mcp_servers_tools, tools)
 
             print("\n" + "--------------- LISTING local + mcp Tools ---------------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["function"]["name"])
             logger.info(tools_name)
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
@@ -655,69 +461,19 @@ if __name__ == "__main__":
             # ------------------------------------
             # MCP SUBSECTION
             # ------------------------------------
-            # creating mcp client
-            mcp_client_greetings = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_greetings = MCPManager("greetings", mcp_client_greetings)
-            # defining the mcp server module path
-            mcp_server_path_greetings = "./mcp_servers/greetings/server.py"
-
-            # creating mcp client
-            mcp_client_arithm = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_arithm = MCPManager("arithm", mcp_client_arithm)
-            # defining the mcp server module path
-            mcp_server_path_arithm = "./mcp_servers/arithm/server.py"
-
-            # creating mcp client
-            mcp_client_calendar = MCPClient()
-            # creating mcp manager that takes clients input
-            mcp_manager_calendar = MCPManager("calendar", mcp_client_calendar)
-            # defining the mcp server module path
-            mcp_server_path_calendar = "./mcp_servers/calendar/server.py"
-
-            print("\n" + "--------------- STARTING MCP Manager(s) ---------------")
-            # starting the MCP servers
-            result_greetings = mcp_manager_greetings.start(mcp_server_path_greetings)
-            result_arithm = mcp_manager_arithm.start(mcp_server_path_arithm)
-            result_calendar = mcp_manager_calendar.start(mcp_server_path_calendar)
-
-            mcp_managers = {
-                mcp_manager_greetings.name: mcp_manager_greetings,
-                mcp_manager_arithm.name: mcp_manager_arithm,
-                mcp_manager_calendar.name: mcp_manager_calendar,
-            }
-
-            # Executing get_tools fom MCPManager
             greetings_tools = mcp_manager_greetings.get_tools()
-            for t in greetings_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_openai(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             arithm_tools = mcp_manager_arithm.get_tools()
-            # print(tool_result_arithm)
-            for t in arithm_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_openai(t)
-                tools.append(mcp_tool)
-
-            # Executing get_tools fom MCPManager
             calendar_tools = mcp_manager_calendar.get_tools()
-            # print(tool_result_calendar)
-            for t in calendar_tools:
-                # print(t["description"])
-                mcp_tool = prepare_mcp_openai(t)
-                tools.append(mcp_tool)
+
+            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+            add_mcp_servers_tools_openai(mcp_servers_tools, tools)
 
             print("\n" + "--------------- LISTING local + mcp Tools ---------------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["name"])
             logger.info(tools_name)
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
 
             SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
             REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
