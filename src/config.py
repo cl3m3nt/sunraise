@@ -132,7 +132,7 @@ def build_anthropic_system_prompt(system_instruction, skills):
 
 
 def build_google_config(system_instruction, tools, skills):
-    print("\n" + "--------------- BUILDING Google config ---------------")
+    logger.info("----------- BUILDING Google config -----------")
 
     logger.info("Using google default config.")
     if tools:

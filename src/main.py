@@ -221,7 +221,6 @@ if __name__ == "__main__":
             # TOOLS SUBSECTION
             # ------------------------------------
 
-            print("--------------- GETTING Tool(s)  ---------------")
             tools = [
                 google_weather_tool,
                 google_current_time_tool,
