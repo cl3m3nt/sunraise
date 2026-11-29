@@ -1,6 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("greetings")
+mcp = FastMCP("greetings", log_level="WARNING")
 
 
 @mcp.tool()

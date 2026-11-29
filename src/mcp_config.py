@@ -1,3 +1,4 @@
+import logging
 from mcp_client import MCPClient
 from mcp_manager import MCPManager
 from prepare_mcp_tools import prepare_mcp_anthropic
@@ -5,6 +6,10 @@ from prepare_mcp_tools import prepare_mcp_google
 from prepare_mcp_tools import prepare_mcp_openllm
 from prepare_mcp_tools import prepare_mcp_mistral
 from prepare_mcp_tools import prepare_mcp_openai
+
+# Logger config
+logger = logging.getLogger(__name__)
+
 
 # creating mcp client
 mcp_client_greetings = MCPClient()
@@ -27,7 +32,7 @@ mcp_manager_calendar = MCPManager("calendar", mcp_client_calendar)
 # defining the mcp server module path
 mcp_server_path_calendar = "./mcp_servers/calendar/server.py"
 
-print("\n" + "--------------- STARTING MCP Manager(s) ---------------")
+logger.info("----------- STARTING MCP Manager(s) -----------")
 # starting the MCP servers
 result_greetings = mcp_manager_greetings.start(mcp_server_path_greetings)
 result_arithm = mcp_manager_arithm.start(mcp_server_path_arithm)
