@@ -2,7 +2,7 @@ from mcp.server.fastmcp import FastMCP
 from authentication import get_credentials, get_calendar
 from datetime import datetime, timezone, timedelta
 
-mcp = FastMCP("google-calendar")
+mcp = FastMCP("google-calendar", log_level="WARNING")
 
 
 @mcp.tool()

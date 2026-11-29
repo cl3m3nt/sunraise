@@ -46,17 +46,6 @@ from conversation import serialize_openai_conversation
 from conversation import serialize_anthropic_conversation
 
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="[%(asctime)s] - %(levelname)s - %(name)s - %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
-logging.getLogger("httpx").setLevel(logging.WARNING)
-
-# logging.disable(logging.CRITICAL)
-
-logger = logging.getLogger(__name__)
-
 # saving load_dotenv() as boolean for downstream check
 isdotenv = load_dotenv()
 
@@ -75,6 +64,7 @@ if __name__ == "__main__":
 
     # parsing arguments
     parser = argparse.ArgumentParser(description="Agent app")
+
     parser.add_argument(
         "--provider",
         type=str,
@@ -82,6 +72,7 @@ if __name__ == "__main__":
         choices=["anthropic", "dummy", "google", "openllm", "mistral", "openai"],
         default="dummy",
     )
+
     parser.add_argument(
         "--react",
         type=int,
@@ -89,9 +80,31 @@ if __name__ == "__main__":
         choices=[3, 5, 7, 9, 100],
         default=None,
     )
+
+    parser.add_argument(
+        "--logging",
+        help="logging level among WARNING, INFO, DEBUG",
+        choices=["WARNING", "INFO", "DEBUG"],
+        default="WARNING",
+    )
+
     args = parser.parse_args()
     provider = args.provider
     react = args.react
+    debug = args.logging
+
+    logging.basicConfig(
+        level=(
+            logging.DEBUG
+            if args.logging == "DEBUG"
+            else logging.INFO if args.logging == "INFO" else logging.WARNING
+        ),
+        format="[%(asctime)s] - %(levelname)s - %(name)s - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
+
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logger = logging.getLogger(__name__)
 
     # load config from map
     provider_cfg = PROVIDER_CONFIG_MAP[provider]
@@ -137,7 +150,7 @@ if __name__ == "__main__":
 
             add_mcp_servers_tools_anthropic(mcp_servers_tools, tools)
 
-            print("\n" + "--------------- LISTING local + mcp Tools ---------------")
+            logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["name"])
@@ -156,9 +169,8 @@ if __name__ == "__main__":
 
             if react is not None:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -168,9 +180,8 @@ if __name__ == "__main__":
 
             else:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -210,7 +221,6 @@ if __name__ == "__main__":
             # TOOLS SUBSECTION
             # ------------------------------------
 
-            print("--------------- GETTING Tool(s)  ---------------")
             tools = [
                 google_weather_tool,
                 google_current_time_tool,
@@ -237,7 +247,7 @@ if __name__ == "__main__":
 
             add_mcp_servers_tools_google(mcp_servers_tools, tools)
 
-            print("\n" + "--------------- LISTING local + mcp Tools ---------------")
+            logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["name"])
@@ -262,9 +272,8 @@ if __name__ == "__main__":
 
             if react is not None:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -274,9 +283,8 @@ if __name__ == "__main__":
 
             else:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
                 google_config = build_google_config(
@@ -315,7 +323,7 @@ if __name__ == "__main__":
 
             add_mcp_servers_tools_openllm(mcp_servers_tools, tools)
 
-            print("\n" + "--------------- LISTING local + mcp Tools ---------------")
+            logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["function"]["name"])
@@ -334,9 +342,8 @@ if __name__ == "__main__":
 
             if react is not None:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -344,9 +351,8 @@ if __name__ == "__main__":
 
             else:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -386,7 +392,7 @@ if __name__ == "__main__":
 
             add_mcp_servers_tools_mistral(mcp_servers_tools, tools)
 
-            print("\n" + "--------------- LISTING local + mcp Tools ---------------")
+            logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["function"]["name"])
@@ -408,9 +414,8 @@ if __name__ == "__main__":
             # ------------------------------------
 
             if react is not None:
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -418,9 +423,8 @@ if __name__ == "__main__":
 
             else:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -460,7 +464,7 @@ if __name__ == "__main__":
 
             add_mcp_servers_tools_openai(mcp_servers_tools, tools)
 
-            print("\n" + "--------------- LISTING local + mcp Tools ---------------")
+            logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["name"])
@@ -479,9 +483,8 @@ if __name__ == "__main__":
 
             if react is not None:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -490,9 +493,8 @@ if __name__ == "__main__":
                 )
             else:
 
-                print(
-                    "\n"
-                    + "--------------- BUILDING System instruction with MCP ----------------"
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
                 )
                 logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
 
@@ -511,7 +513,7 @@ if __name__ == "__main__":
 
             a = Agent("openaiAgent", openai_llm, "system")
 
-        print("\n" + "--------------- CREATING Agent ---------------")
+        logger.info("----------- CREATING Agent -----------")
         logger.info(
             f"Using {a.LLMProvider.provider} agent with {a.LLMProvider.model} LLM."
         )

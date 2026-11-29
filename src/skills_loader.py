@@ -3,11 +3,6 @@ import os
 import yaml
 from dataclasses import dataclass
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="[%(asctime)s] - %(levelname)s - %(name)s - %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
 logger = logging.getLogger(__name__)
 
 
@@ -33,7 +28,7 @@ def get_skills(skill_dir: str):
 
     skills = []
 
-    print("\n" + "--------------- GETTING Skill(s) ---------------")
+    logger.info("----------- GETTING Skill(s) -----------")
 
     if os.path.isdir(skill_dir):
         skill_list = os.listdir(skill_dir)
