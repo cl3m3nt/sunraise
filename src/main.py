@@ -1,4 +1,5 @@
 import argparse
+from dotenv import load_dotenv
 import logging
 from agent import Agent
 from banner import get_banner
@@ -26,7 +27,6 @@ from tools.read_skill import openai_read_skill_tool
 from tools.read_skill import openllm_read_skill_tool
 from tools.read_skill import mistral_read_skill_tool
 
-
 from config import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
 from config import get_sunraise_version, get_provider_config_map
 from config import build_anthropic_system_prompt
@@ -35,34 +35,15 @@ from config import build_openai_system_prompt
 from config import build_openllm_system_prompt
 from config import build_mistral_system_prompt
 from config import build_system_with_mcp
+from config import YELLOW, GREEN, RESET
 
 from skills_loader import get_skills
 from skills_loader import SKILLS_DIR
 
-from mcp_config import (
-    mcp_manager_greetings,
-    mcp_manager_arithm,
-    mcp_manager_calendar,
-    mcp_managers,
-    add_mcp_servers_tools_anthropic,
-    add_mcp_servers_tools_google,
-    add_mcp_servers_tools_openllm,
-    add_mcp_servers_tools_mistral,
-    add_mcp_servers_tools_openai,
-)
-
-from conversation import (
-    save_conversation,
-    serialize_google_conversation,
-    serialize_openai_conversation,
-    serialize_anthropic_conversation,
-)
-
-from user import User
-
-from dotenv import load_dotenv
-
-from config import YELLOW, GREEN, RESET
+from conversation import save_conversation
+from conversation import serialize_google_conversation
+from conversation import serialize_openai_conversation
+from conversation import serialize_anthropic_conversation
 
 
 logging.basicConfig(
@@ -112,11 +93,21 @@ if __name__ == "__main__":
     provider = args.provider
     react = args.react
 
-    # creating user
-    u = User("test_user", "user")
-
     # load config from map
     provider_cfg = PROVIDER_CONFIG_MAP[provider]
+
+    # Creating and starting MCP server here after banner
+    from mcp_config import (
+        mcp_manager_greetings,
+        mcp_manager_arithm,
+        mcp_manager_calendar,
+        mcp_managers,
+        add_mcp_servers_tools_anthropic,
+        add_mcp_servers_tools_google,
+        add_mcp_servers_tools_openllm,
+        add_mcp_servers_tools_mistral,
+        add_mcp_servers_tools_openai,
+    )
 
     if isdotenv:
 
@@ -612,7 +603,7 @@ if __name__ == "__main__":
 
             # MCP server information
             elif user_prompt == "/mcp":
-                if provider == "google":
+                if provider != "dummy":
                     print(f"MCP servers: {', '.join(mcp_managers)}")
                     for mcp_manager in mcp_managers.values():
                         print(
