@@ -25,6 +25,23 @@ class GoogleProvider(LLMProvider):
             model=self.model, contents=conversation, config=self.config
         )
 
+        print(f"{BLUE} gemini response:{response}{RESET}")
+        print(f"{BLUE} role:{response.candidates[0].content.role}{RESET}")
+        print(f"{BLUE} model version:{response.model_version}{RESET}")
+        print(f"{BLUE} response_id:{response.response_id}{RESET}")
+        print(
+            f"{BLUE} candidates_token_count:{response.usage_metadata.candidates_token_count}{RESET}"
+        )
+        print(
+            f"{BLUE} prompt_token_count:{response.usage_metadata.prompt_token_count}{RESET}"
+        )
+        print(
+            f"{BLUE} thoughts_token_count:{response.usage_metadata.thoughts_token_count}{RESET}"
+        )
+        print(
+            f"{BLUE} total_token_count:{response.usage_metadata.total_token_count}{RESET}"
+        )
+
         # tool_calls built from part
         tool_calls = [
             part
