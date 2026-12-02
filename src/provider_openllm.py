@@ -3,6 +3,7 @@ import json
 from llm import LLMProvider
 from config import TOOL_SWITCH
 from config import BLUE, RESET
+from context import get_openllm_usage_metadata
 
 
 class OpenLLMProvider(LLMProvider):
@@ -26,6 +27,8 @@ class OpenLLMProvider(LLMProvider):
             temperature=self.temperature,
             tools=tools,
         )
+
+        get_openllm_usage_metadata(response)
 
         message = response.choices[0].message
 

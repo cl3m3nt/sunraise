@@ -79,14 +79,14 @@ def get_openai_usage_metadata(response):
 
 def get_openllm_usage_metadata(response):
 
-    print(f"{BLUE} openai response:{response}{RESET}")
+    print(f"{BLUE} openllm response:{response}{RESET}")
     print(f"{BLUE}--------- context usage metatadata info ---------{RESET}")
     # print(f"{BLUE} role:{response.choices[0].message.role}{RESET}")
     print(f"{BLUE} model:{response.model}{RESET}")
     print(f"{BLUE} id:{response.id}{RESET}")
-    print(f"{BLUE} input_tokens:{response.usage.input_tokens}{RESET}")
-    print(f"{BLUE} output_tokens:{response.usage.output_tokens}{RESET}")
+    print(f"{BLUE} prompt_tokens:{response.usage.prompt_tokens}{RESET}")
+    print(f"{BLUE} completion_tokens:{response.usage.completion_tokens}{RESET}")
     print(
-        f"{BLUE} output_tokens_details, reasoning_tokens:{response.usage.output_tokens_details.reasoning_tokens}{RESET}"
+        f"{BLUE} completion_tokens_details, reasoning_tokens:{response.usage.completion_tokens_details.reasoning_tokens}{RESET}"
     )
     print(f"{BLUE} total_tokens:{response.usage.total_tokens}{RESET}")
