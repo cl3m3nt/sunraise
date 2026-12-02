@@ -5,6 +5,23 @@ from config import BLUE, RESET
 logger = logging.getLogger(__name__)
 
 
+def get_anthropic_usage_metadata(response):
+
+    total_tokens = response.usage.input_tokens + response.usage.output_tokens
+
+    print(f"{BLUE} anthropic response:{response}{RESET}")
+    print(f"{BLUE}--------- context usage metatadata info ---------{RESET}")
+    print(f"{BLUE} role:{response.role}{RESET}")
+    print(f"{BLUE} model:{response.model}{RESET}")
+    print(f"{BLUE} message_id:{response.id}{RESET}")
+    print(f"{BLUE} input_token:s{response.usage.input_tokens}{RESET}")
+    print(f"{BLUE} output_tokens:{response.usage.output_tokens}{RESET}")
+    print(
+        f"{BLUE} output_tokens_details, thinking_tokens:{response.usage.output_tokens_details.thinking_tokens}{RESET}"
+    )
+    print(f"{BLUE} total_tokens:{total_tokens}{RESET}")
+
+
 def get_google_usage_metadata(response):
 
     # print(f"{BLUE} gemini response:{response}{RESET}")

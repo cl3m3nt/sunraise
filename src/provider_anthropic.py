@@ -3,6 +3,7 @@ from llm import LLMProvider
 import json
 from config import TOOL_SWITCH
 from config import BLUE, RESET
+from context import get_anthropic_usage_metadata
 
 
 class AnthropicProvider(LLMProvider):
@@ -30,6 +31,8 @@ class AnthropicProvider(LLMProvider):
             messages=conversation,
             tools=tools,
         )
+
+        get_anthropic_usage_metadata(response)
 
         # tool_calls built from block
         tool_calls = [block for block in response.content if block.type == "tool_use"]
