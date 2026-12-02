@@ -3,6 +3,7 @@ from llm import LLMProvider
 import json
 from config import TOOL_SWITCH
 from config import BLUE, RESET
+from context import get_mistral_usage_metadata
 
 
 class MistralProvider(LLMProvider):
@@ -23,6 +24,8 @@ class MistralProvider(LLMProvider):
         response = self.client.chat.complete(
             model=self.model, messages=conversation, tools=tools, stream=False
         )
+
+        get_mistral_usage_metadata(response)
 
         message = response.choices[0].message
 

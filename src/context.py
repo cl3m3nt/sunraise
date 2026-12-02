@@ -41,3 +41,20 @@ def get_google_usage_metadata(response):
     print(
         f"{BLUE} total_token_count:{response.usage_metadata.total_token_count}{RESET}"
     )
+
+
+def get_mistral_usage_metadata(response):
+
+    total_tokens = response.usage.prompt_tokens + response.usage.completion_tokens
+
+    print(f"{BLUE} mistral response:{response}{RESET}")
+    print(f"{BLUE}--------- context usage metatadata info ---------{RESET}")
+    print(f"{BLUE} role:{response.choices[0].message.role}{RESET}")
+    print(f"{BLUE} model:{response.model}{RESET}")
+    print(f"{BLUE} message_id:{response.id}{RESET}")
+    print(f"{BLUE} prompt_tokens:{response.usage.prompt_tokens}{RESET}")
+    print(f"{BLUE} completion_tokens:{response.usage.completion_tokens}{RESET}")
+    print(
+        f"{BLUE} completion_tokens_details, reasoning_tokens:{response.usage.completion_tokens_details["reasoning_tokens"]}{RESET}"
+    )
+    print(f"{BLUE} total_tokens:{total_tokens}{RESET}")
