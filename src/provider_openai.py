@@ -3,6 +3,7 @@ import json
 from llm import LLMProvider
 from config import TOOL_SWITCH
 from config import BLUE, RESET
+from context import get_openai_usage_metadata
 
 
 class OpenAIProvider(LLMProvider):
@@ -23,6 +24,8 @@ class OpenAIProvider(LLMProvider):
         response = self.client.responses.create(
             model=self.model, instructions=self.config, input=conversation, tools=tools
         )
+
+        get_openai_usage_metadata(response)
 
         # tool_calls built from item
         tool_calls = [item for item in response.output if item.type == "function_call"]
