@@ -27,7 +27,7 @@ from tools.read_skill import openai_read_skill_tool
 from tools.read_skill import openllm_read_skill_tool
 from tools.read_skill import mistral_read_skill_tool
 
-from config import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
+from system_prompt import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
 from config import get_sunraise_version, get_provider_config_map
 from config import build_anthropic_system_prompt
 from config import build_google_config, build_google_react_config
