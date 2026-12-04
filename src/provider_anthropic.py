@@ -133,6 +133,9 @@ class AnthropicProvider(LLMProvider):
                 messages=conversation + prepared_input_with_tools,
                 tools=tools,
             )
+
+            get_anthropic_usage_metadata(response_with_tool)
+
             return response_with_tool.content[0].text
 
         else:
@@ -169,6 +172,8 @@ class AnthropicProvider(LLMProvider):
                 messages=conversation,
                 tools=tools,
             )
+
+            get_anthropic_usage_metadata(response)
 
             # Defining model turn
             model_turn = response

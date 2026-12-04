@@ -156,6 +156,9 @@ class MistralProvider(LLMProvider):
                     tools=tools,
                     stream=False,
                 )
+
+                get_mistral_usage_metadata(response_with_tool)
+
                 return response_with_tool.choices[0].message.content
 
         else:
@@ -201,6 +204,8 @@ class MistralProvider(LLMProvider):
             response = self.client.chat.complete(
                 model=self.model, messages=conversation, tools=tools, stream=False
             )
+
+            get_mistral_usage_metadata(response)
 
             # Defining model turn
             model_turn = response.choices[0].message

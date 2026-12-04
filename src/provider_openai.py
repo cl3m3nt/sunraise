@@ -120,6 +120,8 @@ class OpenAIProvider(LLMProvider):
                 tools=tools,
             )
 
+            get_openai_usage_metadata(response_with_tool)
+
             return response_with_tool.output_text
 
         else:
@@ -150,6 +152,8 @@ class OpenAIProvider(LLMProvider):
                 input=conversation,
                 tools=tools,
             )
+
+            get_openai_usage_metadata(response)
 
             # Defining model turn
             model_turn = response

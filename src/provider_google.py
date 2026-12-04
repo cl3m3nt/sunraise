@@ -130,6 +130,8 @@ class GoogleProvider(LLMProvider):
                 config=self.config,
             )
 
+            get_google_usage_metadata(response_with_tool)
+
             return response_with_tool.text
 
         else:
@@ -171,6 +173,8 @@ class GoogleProvider(LLMProvider):
             response = self.client.models.generate_content(
                 model=self.model, contents=conversation, config=self.config
             )
+
+            get_google_usage_metadata(response)
 
             # Defining model turn
             model_turn = response.candidates[0].content
