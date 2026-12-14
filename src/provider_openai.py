@@ -20,7 +20,7 @@ class OpenAIProvider(LLMProvider):
         self.config = config
         self.args = args
 
-    def __call__(self, conversation, mcp_managers) -> str:
+    def __call__(self, conversation, mcp_managers: dict | None):
 
         # defining tool from self.args
         tools = list(self.args)
@@ -143,7 +143,7 @@ class OpenAIProvider(LLMProvider):
         ]
         return tool_calls
 
-    def react_call(self, conversation, mcp_managers, max_steps):
+    def react_call(self, conversation, mcp_managers: dict | None, max_steps):
         """Extract the function_call part of a LLM (Actions)"""
         # defining tool from self.args
         tools = list(self.args)

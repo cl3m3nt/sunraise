@@ -51,6 +51,7 @@ CMD = {
     "/model": "agent running LLM model",
     "/quit": "quit/exit agent current session",
     "/skills": "available skills",
+    "/system": "system prompt",
     "/tools": "available tools",
 }
 

@@ -20,7 +20,7 @@ class GoogleProvider(LLMProvider):
         self.config = config
         self.args = args
 
-    def __call__(self, conversation, mcp_managers: dict) -> str:
+    def __call__(self, conversation, mcp_managers: dict | None) -> str:
 
         # initial response
         response = self.client.models.generate_content(

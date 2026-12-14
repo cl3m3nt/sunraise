@@ -20,7 +20,7 @@ class AnthropicProvider(LLMProvider):
         self.config = config
         self.args = args
 
-    def __call__(self, conversation, mcp_managers: dict):
+    def __call__(self, conversation, mcp_managers: dict | None):
 
         # defining tool from self.args
         tools = list(self.args)
@@ -159,7 +159,7 @@ class AnthropicProvider(LLMProvider):
         tool_calls = [block for block in model_turn.content if block.type == "tool_use"]
         return tool_calls
 
-    def react_call(self, conversation, mcp_managers, max_steps):
+    def react_call(self, conversation, mcp_managers: dict | None, max_steps):
 
         # defining tool from self.args
         tools = list(self.args)

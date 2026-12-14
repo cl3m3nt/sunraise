@@ -15,7 +15,7 @@ class Agent:
 
     def __call__(self, message, mcp_managers: dict = None):
         if mcp_managers is None:
-            return self.LLMProvider(message)
+            return self.LLMProvider(message, None)
         return self.LLMProvider(message, mcp_managers)
 
     def extract_text(self, model_turn):
@@ -26,5 +26,5 @@ class Agent:
 
     def react_call(self, message, mcp_managers, max_step):
         if mcp_managers is None:
-            return self.LLMProvider(message)
+            return self.LLMProvider(message, None)
         return self.LLMProvider.react_call(message, mcp_managers, max_step)

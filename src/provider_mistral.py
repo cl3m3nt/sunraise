@@ -20,7 +20,7 @@ class MistralProvider(LLMProvider):
         self.config = config
         self.args = args
 
-    def __call__(self, conversation, mcp_managers: dict) -> str:
+    def __call__(self, conversation, mcp_managers: dict | None):
 
         # defining tool from self.args
         tools = list(self.args)
@@ -197,7 +197,7 @@ class MistralProvider(LLMProvider):
             function_calls = assistant_tool_message
             return function_calls
 
-    def react_call(self, conversation, mcp_managers, max_steps):
+    def react_call(self, conversation, mcp_managers: dict | None, max_steps):
 
         # defining tool from self.args
         tools = list(self.args)

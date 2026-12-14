@@ -87,6 +87,13 @@ def parse_args(argv: list | None = None) -> argparse.Namespace:
         default="WARNING",
     )
 
+    parser.add_argument(
+        "--mcp",
+        help="load local stdio mcp servers",
+        choices=["yes", "no"],
+        default="no",
+    )
+
     return parser.parse_args(argv)
 
 
@@ -105,6 +112,7 @@ if __name__ == "__main__":
     provider = args.provider
     react = args.react
     debug = args.logging
+    mcp = args.mcp
 
     logging.basicConfig(
         level=(
@@ -125,18 +133,47 @@ if __name__ == "__main__":
     provider_model = provider_cfg["model"]
     print(f"Model: {provider_model}\n")
 
-    # Creating and starting MCP server here after banner
-    from mcp_config import (
-        mcp_manager_greetings,
-        mcp_manager_arithm,
-        mcp_manager_calendar,
-        mcp_managers,
-        add_mcp_servers_tools_anthropic,
-        add_mcp_servers_tools_google,
-        add_mcp_servers_tools_openllm,
-        add_mcp_servers_tools_mistral,
-        add_mcp_servers_tools_openai,
-    )
+    if mcp == "yes":
+
+        # Creating and starting MCP server here after banner
+        from mcp_config import (
+            mcp_manager_greetings,
+            mcp_manager_arithm,
+            mcp_manager_calendar,
+            mcp_managers,
+            add_mcp_servers_tools_anthropic,
+            add_mcp_servers_tools_google,
+            add_mcp_servers_tools_openllm,
+            add_mcp_servers_tools_mistral,
+            add_mcp_servers_tools_openai,
+        )
+
+        # ------------------------------------
+        # MCP SERVERS
+        # ------------------------------------
+
+        # Executing get_tools fom MCPManagers
+        greetings_tools = mcp_manager_greetings.get_tools()
+        arithm_tools = mcp_manager_arithm.get_tools()
+        calendar_tools = mcp_manager_calendar.get_tools()
+        mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
+
+        # ------------------------------------
+        # SYSTEM INSTRUCTION
+        # ------------------------------------
+        SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
+        REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
+
+        SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
+            build_system_with_mcp(
+                SYSTEM_INSTRUCTION_WITH_MCP,
+                REACT_SYSTEM_INSTRUCTION_WITH_MCP,
+                mcp_servers_tools,
+            )
+        )
+
+        SYSTEM_INSTRUCTION = SYSTEM_INSTRUCTION_WITH_MCP
+        REACT_SYSTEM_INSTRUCTION = REACT_SYSTEM_INSTRUCTION_WITH_MCP
 
     if isdotenv:
 
@@ -145,26 +182,19 @@ if __name__ == "__main__":
         # ---------------------------------------------------------------------------
         if provider == "anthropic":
 
+            # LOCAL TOOLS
             tools = [
                 anthropic_weather_tool,
                 anthropic_current_time_tool,
                 anthropic_read_skill_tool,
             ]
 
+            # MCP SERVERS TOOLS
+            if mcp == "yes":
+                add_mcp_servers_tools_anthropic(mcp_servers_tools, tools)
+
+            # SKILLS
             skills = get_skills(SKILLS_DIR)
-
-            # ------------------------------------
-            # MCP SUBSECTION
-            # ------------------------------------
-
-            # Executing get_tools fom MCPManagers
-            greetings_tools = mcp_manager_greetings.get_tools()
-            arithm_tools = mcp_manager_arithm.get_tools()
-            calendar_tools = mcp_manager_calendar.get_tools()
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
-
-            add_mcp_servers_tools_anthropic(mcp_servers_tools, tools)
 
             logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
@@ -172,26 +202,15 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
-            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                build_system_with_mcp(
-                    SYSTEM_INSTRUCTION_WITH_MCP,
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
-                    mcp_servers_tools,
-                )
-            )
-
             if react is not None:
 
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
 
                 anthropic_config = build_anthropic_system_prompt(
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP, skills
+                    REACT_SYSTEM_INSTRUCTION, skills
                 )
 
             else:
@@ -199,10 +218,10 @@ if __name__ == "__main__":
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
 
                 anthropic_config = build_anthropic_system_prompt(
-                    SYSTEM_INSTRUCTION_WITH_MCP, skills
+                    SYSTEM_INSTRUCTION, skills
                 )
 
             anthropic_llm = AnthropicProvider(
@@ -234,10 +253,7 @@ if __name__ == "__main__":
         # ---------------------------------------------------------------------------
         elif provider == "google":
 
-            # ------------------------------------
-            # TOOLS SUBSECTION
-            # ------------------------------------
-
+            # LOCAL TOOLS
             tools = [
                 google_weather_tool,
                 google_current_time_tool,
@@ -248,40 +264,18 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
-            # ------------------------------------
-            # SKILLS SUBSECTION
-            # ------------------------------------
+            # MCP SERVERS TOOLS
+            if mcp == "yes":
+                add_mcp_servers_tools_google(mcp_servers_tools, tools)
+
+            # SKILLS
             skills = get_skills(SKILLS_DIR)
-
-            # ------------------------------------
-            # MCP SUBSECTION
-            # ------------------------------------
-            greetings_tools = mcp_manager_greetings.get_tools()
-            arithm_tools = mcp_manager_arithm.get_tools()
-            calendar_tools = mcp_manager_calendar.get_tools()
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
-
-            add_mcp_servers_tools_google(mcp_servers_tools, tools)
 
             logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
             for t in tools:
                 tools_name.append(t["name"])
             logger.info(tools_name)
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
-
-            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                build_system_with_mcp(
-                    SYSTEM_INSTRUCTION_WITH_MCP,
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
-                    mcp_servers_tools,
-                )
-            )
 
             # ------------------------------------
             # GOOGLE SYSTEM INSTRUCTION
@@ -292,10 +286,10 @@ if __name__ == "__main__":
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
 
                 google_config = build_google_react_config(
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP, tools, skills
+                    REACT_SYSTEM_INSTRUCTION, tools, skills
                 )
 
             else:
@@ -303,10 +297,8 @@ if __name__ == "__main__":
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
-                google_config = build_google_config(
-                    SYSTEM_INSTRUCTION_WITH_MCP, tools, skills
-                )
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
+                google_config = build_google_config(SYSTEM_INSTRUCTION, tools, skills)
 
             google_llm = GoogleProvider(
                 provider_cfg["name"],
@@ -319,27 +311,19 @@ if __name__ == "__main__":
             a = Agent("googleAgent", google_llm, "system")
 
         # ---------------------------------------------------------------------------
-        # OPENLLM PROVIDER
+        # MISTRAL PROVIDER
         # ---------------------------------------------------------------------------
-        elif provider == "openllm":
+        elif provider == "mistral":
 
-            # system instruction + tool config passed during LLM creation
             tools = [
-                openllm_weather_tool,
-                openllm_current_time_tool,
-                openllm_read_skill_tool,
+                mistral_weather_tool,
+                mistral_current_time_tool,
+                mistral_read_skill_tool,
             ]
 
-            # ------------------------------------
-            # MCP SUBSECTION
-            # ------------------------------------
-            greetings_tools = mcp_manager_greetings.get_tools()
-            arithm_tools = mcp_manager_arithm.get_tools()
-            calendar_tools = mcp_manager_calendar.get_tools()
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
-
-            add_mcp_servers_tools_openllm(mcp_servers_tools, tools)
+            # MCP SERVERS TOOLS
+            if mcp == "yes":
+                add_mcp_servers_tools_mistral(mcp_servers_tools, tools)
 
             logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
@@ -347,34 +331,77 @@ if __name__ == "__main__":
                 tools_name.append(t["function"]["name"])
             logger.info(tools_name)
 
-            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                build_system_with_mcp(
-                    SYSTEM_INSTRUCTION_WITH_MCP,
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
-                    mcp_servers_tools,
-                )
-            )
+            # ------------------------------------
+            # MISTRAL SYSTEM INSTRUCTION
+            # ------------------------------------
 
             if react is not None:
-
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
 
-                openllm_config = REACT_SYSTEM_INSTRUCTION_WITH_MCP
+                mistral_config = REACT_SYSTEM_INSTRUCTION
 
             else:
 
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
 
-                openllm_config = SYSTEM_INSTRUCTION_WITH_MCP
+                mistral_config = SYSTEM_INSTRUCTION
+
+            mistral_llm = MistralProvider(
+                provider_cfg["name"],
+                provider_cfg["model"],
+                provider_cfg["api_key"],
+                provider_cfg["temperature"],
+                None,
+                mistral_config,
+                *tools,
+            )
+            a = Agent("mistralAgent", mistral_llm, "system")
+
+        # ---------------------------------------------------------------------------
+        # OPENLLM PROVIDER
+        # ---------------------------------------------------------------------------
+        elif provider == "openllm":
+
+            # LOCAL TOOLS
+            tools = [
+                openllm_weather_tool,
+                openllm_current_time_tool,
+                openllm_read_skill_tool,
+            ]
+
+            # MCP SERVERS TOOLS
+            if mcp == "yes":
+                add_mcp_servers_tools_openllm(mcp_servers_tools, tools)
+
+            logger.info("----------- LISTING local + mcp Tools -----------")
+            tools_name = []
+            for t in tools:
+                tools_name.append(t["function"]["name"])
+            logger.info(tools_name)
+
+            if react is not None:
+
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
+                )
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
+
+                openllm_config = REACT_SYSTEM_INSTRUCTION
+
+            else:
+
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
+                )
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
+
+                openllm_config = SYSTEM_INSTRUCTION
 
             openllm_llm = OpenLLMProvider(
                 provider_cfg["name"],
@@ -389,100 +416,23 @@ if __name__ == "__main__":
             a = Agent("openllmAgent", openllm_llm, "system")
 
         # ---------------------------------------------------------------------------
-        # MISTRAL PROVIDER
-        # ---------------------------------------------------------------------------
-        elif provider == "mistral":
-
-            tools = [
-                mistral_weather_tool,
-                mistral_current_time_tool,
-                mistral_read_skill_tool,
-            ]
-
-            # ------------------------------------
-            # MCP SUBSECTION
-            # ------------------------------------
-            # Executing get_tools fom MCPManagers
-            greetings_tools = mcp_manager_greetings.get_tools()
-            arithm_tools = mcp_manager_arithm.get_tools()
-            calendar_tools = mcp_manager_calendar.get_tools()
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
-
-            add_mcp_servers_tools_mistral(mcp_servers_tools, tools)
-
-            logger.info("----------- LISTING local + mcp Tools -----------")
-            tools_name = []
-            for t in tools:
-                tools_name.append(t["function"]["name"])
-            logger.info(tools_name)
-
-            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                build_system_with_mcp(
-                    SYSTEM_INSTRUCTION_WITH_MCP,
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
-                    mcp_servers_tools,
-                )
-            )
-
-            # ------------------------------------
-            # MISTRAL SYSTEM INSTRUCTION
-            # ------------------------------------
-
-            if react is not None:
-                logger.info(
-                    "----------- BUILDING System instruction with MCP -----------"
-                )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
-
-                mistral_config = REACT_SYSTEM_INSTRUCTION_WITH_MCP
-
-            else:
-
-                logger.info(
-                    "----------- BUILDING System instruction with MCP -----------"
-                )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
-
-                mistral_config = SYSTEM_INSTRUCTION_WITH_MCP
-
-            mistral_llm = MistralProvider(
-                provider_cfg["name"],
-                provider_cfg["model"],
-                provider_cfg["api_key"],
-                provider_cfg["temperature"],
-                None,
-                mistral_config,
-                *tools,
-            )
-            a = Agent("mistralAgent", mistral_llm, "system")
-
-        # ---------------------------------------------------------------------------
         # OPENAI PROVIDER
         # ---------------------------------------------------------------------------
         elif provider == "openai":
 
+            # LOCAL TOOLS
             tools = [
                 openai_weather_tool,
                 openai_current_time_tool,
                 openai_read_skill_tool,
             ]
 
+            # MCP SERVERS TOOLS
+            if mcp == "yes":
+                add_mcp_servers_tools_openai(mcp_servers_tools, tools)
+
+            # SKILLS
             skills = get_skills(SKILLS_DIR)
-
-            # ------------------------------------
-            # MCP SUBSECTION
-            # ------------------------------------
-            greetings_tools = mcp_manager_greetings.get_tools()
-            arithm_tools = mcp_manager_arithm.get_tools()
-            calendar_tools = mcp_manager_calendar.get_tools()
-
-            mcp_servers_tools = [greetings_tools, arithm_tools, calendar_tools]
-
-            add_mcp_servers_tools_openai(mcp_servers_tools, tools)
 
             logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
@@ -490,37 +440,24 @@ if __name__ == "__main__":
                 tools_name.append(t["name"])
             logger.info(tools_name)
 
-            SYSTEM_INSTRUCTION_WITH_MCP = SYSTEM_INSTRUCTION
-            REACT_SYSTEM_INSTRUCTION_WITH_MCP = REACT_SYSTEM_INSTRUCTION
-
-            SYSTEM_INSTRUCTION_WITH_MCP, REACT_SYSTEM_INSTRUCTION_WITH_MCP = (
-                build_system_with_mcp(
-                    SYSTEM_INSTRUCTION_WITH_MCP,
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP,
-                    mcp_servers_tools,
-                )
-            )
-
             if react is not None:
 
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
 
                 openai_config = build_openai_system_prompt(
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP, skills
+                    REACT_SYSTEM_INSTRUCTION, skills
                 )
             else:
 
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
 
-                openai_config = build_openai_system_prompt(
-                    SYSTEM_INSTRUCTION_WITH_MCP, skills
-                )
+                openai_config = build_openai_system_prompt(SYSTEM_INSTRUCTION, skills)
 
             openai_llm = OpenAIProvider(
                 provider_cfg["name"],
@@ -653,7 +590,7 @@ if __name__ == "__main__":
 
             # MCP server information
             elif user_prompt == "/mcp":
-                if provider != "dummy":
+                if provider != "dummy" and mcp == "yes":
                     print(f"MCP servers: {', '.join(mcp_managers)}")
                     for mcp_manager in mcp_managers.values():
                         print(
@@ -672,6 +609,13 @@ if __name__ == "__main__":
             # Skills list
             elif user_prompt == "/skills":
                 get_skills_name(skills)
+
+            # System Prompt
+            elif user_prompt == "/system":
+                if react is None:
+                    print(SYSTEM_INSTRUCTION)
+                else:
+                    print(REACT_SYSTEM_INSTRUCTION)
 
             # Tools list
             elif user_prompt == "/tools":
@@ -697,8 +641,10 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-
-                                agent_response = a(conversation, mcp_managers)
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -710,9 +656,15 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
@@ -739,8 +691,10 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-
-                                agent_response = a(conversation, mcp_managers)
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -752,15 +706,77 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
                             "role": "model",
                             "parts": [{"text": agent_response}],
                         }
+
+                    # ---------------------------------------------------------------------------
+                    # MISTRAL AGENT PROCESSING - DEFAULT AND REACT
+                    # ---------------------------------------------------------------------------
+
+                    elif provider == "mistral":
+
+                        print(
+                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
+                        )
+
+                        if not react:
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
+
+                            console.print("[green]✓ Agent response received![/green]")
+
+                            agent_message = {
+                                "role": "assistant",
+                                "content": agent_response,
+                            }
+
+                        elif react:
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
+                            console.print("[green]✓ Agent response received![/green]")
+
+                            agent_message = {
+                                "role": "assistant",
+                                "content": agent_response,
+                            }
 
                     # ---------------------------------------------------------------------------
                     # OPENAI AGENT PROCESSING - DEFAULT AND REACT
@@ -778,8 +794,10 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-
-                                agent_response = a(conversation, mcp_managers)
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -791,9 +809,15 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
@@ -818,8 +842,10 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-
-                                agent_response = a(conversation, mcp_managers)
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -831,61 +857,21 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
                             "role": "assistant",
                             "content": agent_response,
                         }
-
-                    # ---------------------------------------------------------------------------
-                    # MISTRAL AGENT PROCESSING - DEFAULT AND REACT
-                    # ---------------------------------------------------------------------------
-
-                    elif provider == "mistral":
-
-                        print(
-                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
-                        )
-
-                        if not react:
-
-                            console = Console()
-                            with console.status(
-                                "[yellow]Shining for agent response...[/yellow]",
-                                spinner="dots",
-                                spinner_style="yellow",
-                            ):
-
-                                agent_response = a(conversation, mcp_managers)
-
-                            console.print("[green]✓ Agent response received![/green]")
-
-                            agent_message = {
-                                "role": "assistant",
-                                "content": agent_response,
-                            }
-
-                        elif react:
-
-                            console = Console()
-                            with console.status(
-                                "[yellow]Shining for agent response...[/yellow]",
-                                spinner="dots",
-                                spinner_style="yellow",
-                            ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
-                            console.print("[green]✓ Agent response received![/green]")
-
-                            agent_message = {
-                                "role": "assistant",
-                                "content": agent_response,
-                            }
 
                     # ---------------------------------------------------------------------------
                     # DUMMY AGENT PROCESSING - DEFAULT
