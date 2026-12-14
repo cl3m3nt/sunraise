@@ -3,11 +3,12 @@ from abc import ABC, abstractmethod
 
 class LLMProvider(ABC):
 
-    def __init__(self, name, model, api_key, temperature):
+    def __init__(self, name, model, api_key, temperature, last_context_metadata=None):
         self.name = name
         self.model = model
         self.api_key = api_key
         self.temperature = temperature
+        self.last_context_metadata = last_context_metadata
 
     @abstractmethod
     def __call__(self, message, mcp_manager: list):  # adding mcp_manager parameter

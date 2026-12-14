@@ -41,6 +41,19 @@ TOOL_SWITCH = {
     "read_skill": read_skill,
 }
 
+CMD = {
+    "/agent": "agent name and id",
+    "/cmd": "available commands",
+    "/conversation": "conversation id",
+    "/context": "last context metadata info",
+    "/exit": "exit/quit agent current session",
+    "/mcp": "available mcp server(s)",
+    "/model": "agent running LLM model",
+    "/quit": "quit/exit agent current session",
+    "/skills": "available skills",
+    "/tools": "available tools",
+}
+
 BLUE = "\033[38;5;117m"
 GREEN = "\033[38;5;46m"
 YELLOW = "\033[38;5;220m"
@@ -49,6 +62,24 @@ RESET = "\033[0m"
 
 def get_sunraise_version():
     return SUNRAISE_VERSION
+
+
+def get_commands(cmd_dict):
+    for k, v in cmd_dict.items():
+        print(f"{k}: {v}")
+
+
+def get_tools_name(tools_name):
+    if tools_name is not None:
+        for t in tools_name:
+            print(t)
+    else:
+        print("Agent has no tool.")
+
+
+def get_skills_name(skills):
+    for skill in skills:
+        print(skill.name)
 
 
 # Config map with all provider configurations

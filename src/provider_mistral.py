@@ -12,8 +12,10 @@ logger = logging.getLogger(__name__)
 class MistralProvider(LLMProvider):
     provider = "mistral"
 
-    def __init__(self, name, model, api_key, temperature, config, *args):
-        super().__init__(name, model, api_key, temperature)
+    def __init__(
+        self, name, model, api_key, temperature, last_context_metadata, config, *args
+    ):
+        super().__init__(name, model, api_key, temperature, last_context_metadata)
         self.client = Mistral(api_key=self.api_key)
         self.config = config
         self.args = args
@@ -28,7 +30,7 @@ class MistralProvider(LLMProvider):
             model=self.model, messages=conversation, tools=tools, stream=False
         )
 
-        get_mistral_usage_metadata(response)
+        self.last_context_metadata = get_mistral_usage_metadata(response)
 
         message = response.choices[0].message
 

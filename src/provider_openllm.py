@@ -12,8 +12,18 @@ logger = logging.getLogger(__name__)
 class OpenLLMProvider(LLMProvider):
     provider = "openLLM"
 
-    def __init__(self, name, model, api_key, base_url, temperature, config, *args):
-        super().__init__(name, model, api_key, temperature)
+    def __init__(
+        self,
+        name,
+        model,
+        api_key,
+        base_url,
+        temperature,
+        last_context_metadata,
+        config,
+        *args,
+    ):
+        super().__init__(name, model, api_key, temperature, last_context_metadata)
         self.base_url = base_url  # extra base_url attribute for open llm local model
         self.client = OpenAI(api_key=self.api_key, base_url=self.base_url)
         self.config = config
@@ -31,7 +41,7 @@ class OpenLLMProvider(LLMProvider):
             tools=tools,
         )
 
-        get_openllm_usage_metadata(response)
+        self.last_context_metadata = get_openllm_usage_metadata(response)
 
         message = response.choices[0].message
 

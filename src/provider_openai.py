@@ -12,8 +12,10 @@ logger = logging.getLogger(__name__)
 class OpenAIProvider(LLMProvider):
     provider = "openai"
 
-    def __init__(self, name, model, api_key, temperature, config, *args):
-        super().__init__(name, model, api_key, temperature)
+    def __init__(
+        self, name, model, api_key, temperature, last_context_metadata, config, *args
+    ):
+        super().__init__(name, model, api_key, temperature, last_context_metadata)
         self.client = OpenAI(api_key=self.api_key)
         self.config = config
         self.args = args
@@ -28,7 +30,7 @@ class OpenAIProvider(LLMProvider):
             model=self.model, instructions=self.config, input=conversation, tools=tools
         )
 
-        get_openai_usage_metadata(response)
+        self.last_context_metadata = get_openai_usage_metadata(response)
 
         # tool_calls built from item
         tool_calls = [item for item in response.output if item.type == "function_call"]
