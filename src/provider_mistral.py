@@ -162,7 +162,7 @@ class MistralProvider(LLMProvider):
                     stream=False,
                 )
 
-                get_mistral_usage_metadata(response_with_tool)
+                self.last_context_metadata = get_mistral_usage_metadata(response)
 
                 return response_with_tool.choices[0].message.content
 
@@ -210,7 +210,7 @@ class MistralProvider(LLMProvider):
                 model=self.model, messages=conversation, tools=tools, stream=False
             )
 
-            get_mistral_usage_metadata(response)
+            self.last_context_metadata = get_mistral_usage_metadata(response)
 
             # Defining model turn
             model_turn = response.choices[0].message

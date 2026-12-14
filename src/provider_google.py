@@ -133,7 +133,7 @@ class GoogleProvider(LLMProvider):
                 config=self.config,
             )
 
-            get_google_usage_metadata(response_with_tool)
+            self.last_context_metadata = get_google_usage_metadata(response)
 
             return response_with_tool.text
 
@@ -175,7 +175,7 @@ class GoogleProvider(LLMProvider):
                 model=self.model, contents=conversation, config=self.config
             )
 
-            get_google_usage_metadata(response)
+            self.last_context_metadata = get_google_usage_metadata(response)
 
             # Defining model turn
             model_turn = response.candidates[0].content

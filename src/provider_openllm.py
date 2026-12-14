@@ -176,7 +176,7 @@ class OpenLLMProvider(LLMProvider):
                     stream=False,
                 )
 
-                get_openllm_usage_metadata(response_with_tool)
+                self.last_context_metadata = get_openllm_usage_metadata(response)
 
                 return response_with_tool.choices[0].message.content
 
@@ -228,7 +228,7 @@ class OpenLLMProvider(LLMProvider):
                 tools=tools,
             )
 
-            get_openllm_usage_metadata(response)
+            self.last_context_metadata = get_openllm_usage_metadata(response)
 
             model_turn = response.choices[0].message
             # The text part from model

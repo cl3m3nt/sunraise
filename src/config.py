@@ -173,7 +173,7 @@ def build_google_config(system_instruction, tools, skills):
 
 
 def build_google_react_config(system_instruction, tools, skills):
-    print("Using google ReAct loop config.")
+    logger.info("Using google ReAct loop config.")
     if tools:
         tool_decl_list = []
         for tool in tools:

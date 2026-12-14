@@ -125,7 +125,7 @@ class OpenAIProvider(LLMProvider):
                 tools=tools,
             )
 
-            get_openai_usage_metadata(response_with_tool)
+            self.last_context_metadata = get_openai_usage_metadata(response)
 
             return response_with_tool.output_text
 
@@ -158,7 +158,7 @@ class OpenAIProvider(LLMProvider):
                 tools=tools,
             )
 
-            get_openai_usage_metadata(response)
+            self.last_context_metadata = get_openai_usage_metadata(response)
 
             # Defining model turn
             model_turn = response
