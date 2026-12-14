@@ -11,7 +11,9 @@ class LLMProvider(ABC):
         self.last_context_metadata = last_context_metadata
 
     @abstractmethod
-    def __call__(self, message, mcp_manager: list):  # adding mcp_manager parameter
+    def __call__(
+        self, message, mcp_managers: list | None
+    ):  # adding mcp_manager parameter
         pass
 
     @abstractmethod
