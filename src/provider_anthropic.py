@@ -1,8 +1,12 @@
 import anthropic
 from llm import LLMProvider
 import json
+import logging
 from config import TOOL_SWITCH
 from config import BLUE, RESET
+from context import get_anthropic_usage_metadata
+
+logger = logging.getLogger(__name__)
 
 
 class AnthropicProvider(LLMProvider):
@@ -31,6 +35,8 @@ class AnthropicProvider(LLMProvider):
             tools=tools,
         )
 
+        get_anthropic_usage_metadata(response)
+
         # tool_calls built from block
         tool_calls = [block for block in response.content if block.type == "tool_use"]
 
@@ -44,11 +50,11 @@ class AnthropicProvider(LLMProvider):
             tool_results = []
 
             for tool_call in tool_calls:
-                print("TOOL CALL:", tool_call.name, tool_call.input)
+                logger.info(f"TOOL CALL:{tool_call.name} {tool_call.input}")
 
                 if tool_call.name in TOOL_SWITCH:
                     tool_function = TOOL_SWITCH[tool_call.name]
-                    print(f"{BLUE}tool_function:{tool_function}{RESET}")
+                    logger.info(f"{BLUE}tool_function:{tool_function}{RESET}")
                     tool_function_args = tool_call.input
                     result = tool_function(**tool_function_args)
 
@@ -68,7 +74,7 @@ class AnthropicProvider(LLMProvider):
                     elif tool_call.name == "farewell":
                         result = tool_function("farewell", tool_function_args)
 
-                    print(f"{BLUE} greeting/farewell result:{result}{RESET}")
+                    logger.info(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
                 # ------------------------------------
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for ARITHM server
@@ -86,7 +92,7 @@ class AnthropicProvider(LLMProvider):
                     elif tool_call.name == "multiply":
                         result = tool_function("multiply", tool_function_args)
 
-                    print(f"{BLUE} add/multiply result:{result}{RESET}")
+                    logger.info(f"{BLUE} add/multiply result:{result}{RESET}")
 
                 # ------------------------------------
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for CALENDAR server
@@ -103,7 +109,7 @@ class AnthropicProvider(LLMProvider):
                             "get_calendar_events", tool_function_args
                         )
 
-                    print(f"{BLUE} get calendar events result:{result}{RESET}")
+                    logger.info(f"{BLUE} get calendar events result:{result}{RESET}")
 
                 else:
                     result = f"Error: unknown tool '{tool_call.name}'"
@@ -130,6 +136,9 @@ class AnthropicProvider(LLMProvider):
                 messages=conversation + prepared_input_with_tools,
                 tools=tools,
             )
+
+            get_anthropic_usage_metadata(response_with_tool)
+
             return response_with_tool.content[0].text
 
         else:
@@ -166,6 +175,8 @@ class AnthropicProvider(LLMProvider):
                 messages=conversation,
                 tools=tools,
             )
+
+            get_anthropic_usage_metadata(response)
 
             # Defining model turn
             model_turn = response

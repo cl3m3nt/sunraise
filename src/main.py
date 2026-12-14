@@ -27,7 +27,7 @@ from tools.read_skill import openai_read_skill_tool
 from tools.read_skill import openllm_read_skill_tool
 from tools.read_skill import mistral_read_skill_tool
 
-from config import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
+from system_prompt import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
 from config import get_sunraise_version, get_provider_config_map
 from config import build_anthropic_system_prompt
 from config import build_google_config, build_google_react_config
@@ -52,16 +52,9 @@ isdotenv = load_dotenv()
 # Config map with all provider configurations
 PROVIDER_CONFIG_MAP = get_provider_config_map()
 
-# ---------------------------------------------------------------------------
-# MAIN FUNCTION
-# ---------------------------------------------------------------------------
 
-if __name__ == "__main__":
-
-    # sunrAIse banner
-    sunraise_version = get_sunraise_version()
-    get_banner(sunraise_version)
-
+# parse_arg helper function
+def parse_args(argv: list | None = None) -> argparse.Namespace:
     # parsing arguments
     parser = argparse.ArgumentParser(description="Agent app")
 
@@ -88,7 +81,21 @@ if __name__ == "__main__":
         default="WARNING",
     )
 
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+# ---------------------------------------------------------------------------
+# MAIN FUNCTION
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+
+    # sunrAIse banner
+    sunraise_version = get_sunraise_version()
+    get_banner(sunraise_version)
+
+    # gettings args parameter calling parse_args()
+    args = parse_args()
     provider = args.provider
     react = args.react
     debug = args.logging

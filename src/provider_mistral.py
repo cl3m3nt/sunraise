@@ -1,8 +1,12 @@
 from mistralai.client import Mistral
 from llm import LLMProvider
 import json
+import logging
 from config import TOOL_SWITCH
 from config import BLUE, RESET
+from context import get_mistral_usage_metadata
+
+logger = logging.getLogger(__name__)
 
 
 class MistralProvider(LLMProvider):
@@ -23,6 +27,8 @@ class MistralProvider(LLMProvider):
         response = self.client.chat.complete(
             model=self.model, messages=conversation, tools=tools, stream=False
         )
+
+        get_mistral_usage_metadata(response)
 
         message = response.choices[0].message
 
@@ -60,10 +66,8 @@ class MistralProvider(LLMProvider):
 
                 for tool_call in tool_calls:
 
-                    print(
-                        "TOOL CALL:",
-                        tool_call.function.name,
-                        tool_call.function.arguments,
+                    logger.info(
+                        f"TOOL CALL:{tool_call.function.name} {tool_call.function.arguments}"
                     )
 
                     if tool_call.function.name in TOOL_SWITCH:
@@ -92,7 +96,7 @@ class MistralProvider(LLMProvider):
                                 "farewell", json.loads(tool_call.function.arguments)
                             )
 
-                        print(f"{BLUE} greeting/farewell result:{result}{RESET}")
+                        logger.info(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for ARITHM server
@@ -114,7 +118,7 @@ class MistralProvider(LLMProvider):
                                 "multiply", json.loads(tool_call.function.arguments)
                             )
 
-                        print(f"{BLUE} add/multiply result:{result}{RESET}")
+                        logger.info(f"{BLUE} add/multiply result:{result}{RESET}")
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for CALENDAR server
@@ -131,7 +135,9 @@ class MistralProvider(LLMProvider):
                                 json.loads(tool_call.function.arguments),
                             )
 
-                        print(f"{BLUE} get calendar events result:{result}{RESET}")
+                        logger.info(
+                            f"{BLUE} get calendar events result:{result}{RESET}"
+                        )
 
                     else:
                         result = f"Error: unknown tool '{tool_call.function.name}'"
@@ -153,6 +159,9 @@ class MistralProvider(LLMProvider):
                     tools=tools,
                     stream=False,
                 )
+
+                get_mistral_usage_metadata(response_with_tool)
+
                 return response_with_tool.choices[0].message.content
 
         else:
@@ -198,6 +207,8 @@ class MistralProvider(LLMProvider):
             response = self.client.chat.complete(
                 model=self.model, messages=conversation, tools=tools, stream=False
             )
+
+            get_mistral_usage_metadata(response)
 
             # Defining model turn
             model_turn = response.choices[0].message
