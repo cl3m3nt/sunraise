@@ -12,8 +12,10 @@ logger = logging.getLogger(__name__)
 class AnthropicProvider(LLMProvider):
     provider = "anthropic"
 
-    def __init__(self, name, model, api_key, temperature, config, *args):
-        super().__init__(name, model, api_key, temperature)
+    def __init__(
+        self, name, model, api_key, temperature, last_context_metadata, config, *args
+    ):
+        super().__init__(name, model, api_key, temperature, last_context_metadata)
         self.client = anthropic.Anthropic(api_key=self.api_key)
         self.config = config
         self.args = args
@@ -35,7 +37,7 @@ class AnthropicProvider(LLMProvider):
             tools=tools,
         )
 
-        get_anthropic_usage_metadata(response)
+        self.last_context_metadata = get_anthropic_usage_metadata(response)
 
         # tool_calls built from block
         tool_calls = [block for block in response.content if block.type == "tool_use"]
@@ -137,7 +139,7 @@ class AnthropicProvider(LLMProvider):
                 tools=tools,
             )
 
-            get_anthropic_usage_metadata(response_with_tool)
+            self.last_context_metadata = get_anthropic_usage_metadata(response)
 
             return response_with_tool.content[0].text
 
@@ -176,7 +178,7 @@ class AnthropicProvider(LLMProvider):
                 tools=tools,
             )
 
-            get_anthropic_usage_metadata(response)
+            self.last_context_metadata = get_anthropic_usage_metadata(response)
 
             # Defining model turn
             model_turn = response

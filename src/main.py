@@ -1,8 +1,11 @@
 import argparse
+import uuid
 from dotenv import load_dotenv
 import logging
 from agent import Agent
 from banner import get_banner
+
+from rich.console import Console
 
 from provider_anthropic import AnthropicProvider
 from provider_dummy import DummyProvider
@@ -36,6 +39,9 @@ from config import build_openllm_system_prompt
 from config import build_mistral_system_prompt
 from config import build_system_with_mcp
 from config import YELLOW, GREEN, RESET
+from config import get_commands, CMD
+from config import get_tools_name
+from config import get_skills_name
 
 from skills_loader import get_skills
 from skills_loader import SKILLS_DIR
@@ -115,6 +121,9 @@ if __name__ == "__main__":
 
     # load config from map
     provider_cfg = PROVIDER_CONFIG_MAP[provider]
+
+    provider_model = provider_cfg["model"]
+    print(f"Model: {provider_model}\n")
 
     # Creating and starting MCP server here after banner
     from mcp_config import (
@@ -201,6 +210,7 @@ if __name__ == "__main__":
                 provider_cfg["model"],
                 provider_cfg["api_key"],
                 provider_cfg["temperature"],
+                None,
                 anthropic_config,
                 *tools,
             )
@@ -303,6 +313,7 @@ if __name__ == "__main__":
                 provider_cfg["model"],
                 provider_cfg["api_key"],
                 provider_cfg["temperature"],
+                None,
                 google_config,
             )
             a = Agent("googleAgent", google_llm, "system")
@@ -371,6 +382,7 @@ if __name__ == "__main__":
                 provider_cfg["api_key"],
                 provider_cfg["base_url"],
                 provider_cfg["temperature"],
+                None,
                 openllm_config,
                 *tools,
             )
@@ -442,6 +454,7 @@ if __name__ == "__main__":
                 provider_cfg["model"],
                 provider_cfg["api_key"],
                 provider_cfg["temperature"],
+                None,
                 mistral_config,
                 *tools,
             )
@@ -514,6 +527,7 @@ if __name__ == "__main__":
                 provider_cfg["model"],
                 provider_cfg["api_key"],
                 provider_cfg["temperature"],
+                None,
                 openai_config,
                 *tools,
             )
@@ -524,11 +538,14 @@ if __name__ == "__main__":
         logger.info(
             f"Using {a.LLMProvider.provider} agent with {a.LLMProvider.model} LLM."
         )
+
         # ---------------------------------------------------------------------------
         # MAIN CONVERSATION LOOP
         # ---------------------------------------------------------------------------
 
         active_conversation = True
+
+        conversation_uuid = uuid.uuid4()
 
         conversation = []
 
@@ -577,7 +594,7 @@ if __name__ == "__main__":
             conversation.append(user_message)
 
             # conversation exit condition
-            if user_prompt == "exit" or user_prompt == "quit" or user_prompt == "/q":
+            if user_prompt == "/exit" or user_prompt == "/quit" or user_prompt == "/q":
                 active_conversation = False
 
                 # saving conversation locally
@@ -586,29 +603,53 @@ if __name__ == "__main__":
                     and provider != "openai"
                     and provider != "anthropic"
                 ):
-                    save_conversation(a, conversation)
+                    save_conversation(a, conversation, conversation_uuid)
                 elif provider == "anthropic":
                     serialized_conversation = serialize_anthropic_conversation(
                         conversation
                     )
-                    conversation_path = save_conversation(a, serialized_conversation)
+                    conversation_path = save_conversation(
+                        a, serialized_conversation, conversation_uuid
+                    )
                 elif provider == "google":
                     serialized_conversation = serialize_google_conversation(
                         conversation
                     )
-                    conversation_path = save_conversation(a, serialized_conversation)
+                    conversation_path = save_conversation(
+                        a, serialized_conversation, conversation_uuid
+                    )
                 elif provider == "openllm":
                     serialized_conversation = serialize_google_conversation(
                         conversation
                     )
-                    conversation_path = save_conversation(a, serialized_conversation)
+                    conversation_path = save_conversation(
+                        a, serialized_conversation, conversation_uuid
+                    )
                 elif provider == "openai":
                     serialized_conversation = serialize_openai_conversation(
                         conversation
                     )
-                    conversation_path = save_conversation(a, serialized_conversation)
+                    conversation_path = save_conversation(
+                        a, serialized_conversation, conversation_uuid
+                    )
 
                 print("Bye!")
+
+            # Agent id
+            elif user_prompt == "/agent":
+                print(f"agent name:{a.name}, agent id:{a.identity}")
+
+            # Available cmd
+            elif user_prompt == "/cmd":
+                get_commands(CMD)
+
+            # Conversation id
+            elif user_prompt == "/conversation":
+                print(f"{conversation_uuid}")
+
+            # Last Context metadata
+            elif user_prompt == "/context":
+                print(f"context usage info: {a.LLMProvider.last_context_metadata}")
 
             # MCP server information
             elif user_prompt == "/mcp":
@@ -624,28 +665,97 @@ if __name__ == "__main__":
                 else:
                     print("No MCP server available")
 
+            # Model information
+            elif user_prompt == "/model":
+                print(f"{provider_model}")
+
+            # Skills list
+            elif user_prompt == "/skills":
+                get_skills_name(skills)
+
+            # Tools list
+            elif user_prompt == "/tools":
+                get_tools_name(tools_name)
+
             # conversation loop
             else:
 
                 try:
 
                     # ---------------------------------------------------------------------------
-                    # GOOGLE AGENT PROCESSING - DEFAULT AND REACT
+                    # ANTHROPIC AGENT PROCESSING - DEFAULT AND REACT
                     # ---------------------------------------------------------------------------
-
-                    if provider == "google":
-
+                    if provider == "anthropic":
                         print(
                             f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
                         )
                         if not react:
-                            # OPTION 1: ADDING MCP MANAGER here as an agent call ARG
-                            agent_response = a(conversation, mcp_managers)
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                agent_response = a(conversation, mcp_managers)
+
+                            console.print("[green]✓ Agent response received![/green]")
 
                         elif react:
-                            agent_response = a.react_call(
-                                conversation, mcp_managers, react
-                            )
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+                                agent_response = a.react_call(
+                                    conversation, mcp_managers, react
+                                )
+                            console.print("[green]✓ Agent response received![/green]")
+
+                        agent_message = {
+                            "role": "assistant",
+                            "content": agent_response,
+                        }
+
+                    # ---------------------------------------------------------------------------
+                    # GOOGLE AGENT PROCESSING - DEFAULT AND REACT
+                    # ---------------------------------------------------------------------------
+
+                    elif provider == "google":
+
+                        print(
+                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
+                        )
+
+                        if not react:
+                            # OPTION 1: ADDING MCP MANAGER here as an agent call ARG
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                agent_response = a(conversation, mcp_managers)
+
+                            console.print("[green]✓ Agent response received![/green]")
+
+                        elif react:
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+                                agent_response = a.react_call(
+                                    conversation, mcp_managers, react
+                                )
+                            console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
                             "role": "model",
@@ -653,21 +763,78 @@ if __name__ == "__main__":
                         }
 
                     # ---------------------------------------------------------------------------
+                    # OPENAI AGENT PROCESSING - DEFAULT AND REACT
+                    # ---------------------------------------------------------------------------
+
+                    elif provider == "openai":
+                        print(
+                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
+                        )
+                        if not react:
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                agent_response = a(conversation, mcp_managers)
+
+                            console.print("[green]✓ Agent response received![/green]")
+
+                        elif react:
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+                                agent_response = a.react_call(
+                                    conversation, mcp_managers, react
+                                )
+                            console.print("[green]✓ Agent response received![/green]")
+
+                        agent_message = {
+                            "role": "assistant",
+                            "content": agent_response,
+                        }
+
+                    # ---------------------------------------------------------------------------
                     # OPENLLM AGENT PROCESSING - DEFAULT AND REACT
                     # ---------------------------------------------------------------------------
 
-                    if provider == "openllm":
+                    elif provider == "openllm":
 
                         print(
                             f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
                         )
                         if not react:
-                            agent_response = a(conversation, mcp_managers)
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                agent_response = a(conversation, mcp_managers)
+
+                            console.print("[green]✓ Agent response received![/green]")
 
                         elif react:
-                            agent_response = a.react_call(
-                                conversation, mcp_managers, react
-                            )
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+                                agent_response = a.react_call(
+                                    conversation, mcp_managers, react
+                                )
+                            console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
                             "role": "assistant",
@@ -685,7 +852,17 @@ if __name__ == "__main__":
                         )
 
                         if not react:
-                            agent_response = a(conversation, mcp_managers)
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                agent_response = a(conversation, mcp_managers)
+
+                            console.print("[green]✓ Agent response received![/green]")
 
                             agent_message = {
                                 "role": "assistant",
@@ -693,54 +870,22 @@ if __name__ == "__main__":
                             }
 
                         elif react:
-                            agent_response = a.react_call(
-                                conversation, mcp_managers, react
-                            )
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+                                agent_response = a.react_call(
+                                    conversation, mcp_managers, react
+                                )
+                            console.print("[green]✓ Agent response received![/green]")
+
                             agent_message = {
                                 "role": "assistant",
                                 "content": agent_response,
                             }
-
-                    # ---------------------------------------------------------------------------
-                    # OPENAI AGENT PROCESSING - DEFAULT AND REACT
-                    # ---------------------------------------------------------------------------
-
-                    elif provider == "openai":
-                        print(
-                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
-                        )
-                        if not react:
-                            agent_response = a(conversation, mcp_managers)
-
-                        elif react:
-                            agent_response = a.react_call(
-                                conversation, mcp_managers, react
-                            )
-
-                        agent_message = {
-                            "role": "assistant",
-                            "content": agent_response,
-                        }
-
-                    # ---------------------------------------------------------------------------
-                    # ANTHROPIC AGENT PROCESSING - DEFAULT AND REACT
-                    # ---------------------------------------------------------------------------
-                    elif provider == "anthropic":
-                        print(
-                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
-                        )
-                        if not react:
-                            agent_response = a(conversation, mcp_managers)
-
-                        elif react:
-                            agent_response = a.react_call(
-                                conversation, mcp_managers, react
-                            )
-
-                        agent_message = {
-                            "role": "assistant",
-                            "content": agent_response,
-                        }
 
                     # ---------------------------------------------------------------------------
                     # DUMMY AGENT PROCESSING - DEFAULT

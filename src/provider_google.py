@@ -12,8 +12,10 @@ logger = logging.getLogger(__name__)
 class GoogleProvider(LLMProvider):
     provider = "google"
 
-    def __init__(self, name, model, api_key, temperature, config, *args):
-        super().__init__(name, model, api_key, temperature)
+    def __init__(
+        self, name, model, api_key, temperature, last_context_metadata, config, *args
+    ):
+        super().__init__(name, model, api_key, temperature, last_context_metadata)
         self.client = genai.Client(api_key=self.api_key)
         self.config = config
         self.args = args
@@ -25,7 +27,7 @@ class GoogleProvider(LLMProvider):
             model=self.model, contents=conversation, config=self.config
         )
 
-        get_google_usage_metadata(response)
+        self.last_context_metadata = get_google_usage_metadata(response)
 
         # tool_calls built from part
         tool_calls = [
@@ -131,7 +133,7 @@ class GoogleProvider(LLMProvider):
                 config=self.config,
             )
 
-            get_google_usage_metadata(response_with_tool)
+            self.last_context_metadata = get_google_usage_metadata(response)
 
             return response_with_tool.text
 
@@ -173,7 +175,7 @@ class GoogleProvider(LLMProvider):
                 model=self.model, contents=conversation, config=self.config
             )
 
-            get_google_usage_metadata(response)
+            self.last_context_metadata = get_google_usage_metadata(response)
 
             # Defining model turn
             model_turn = response.candidates[0].content
