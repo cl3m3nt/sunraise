@@ -9,7 +9,7 @@ def get_anthropic_usage_metadata(response):
 
     total_tokens = response.usage.input_tokens + response.usage.output_tokens
 
-    logger.info(f"{BLUE} anthropic response:{response}{RESET}")
+    # logger.info(f"{BLUE} anthropic response:{response}{RESET}")
     logger.info(f"{BLUE}--------- context usage metatadata info ---------{RESET}")
     logger.info(f"{BLUE} role:{response.role}{RESET}")
     logger.info(f"{BLUE} model:{response.model}{RESET}")
@@ -64,7 +64,7 @@ def get_openai_usage_metadata(response):
 
     role = "assistant"
 
-    logger.info(f"{BLUE} openai response:{response}{RESET}")
+    # logger.info(f"{BLUE} openai response:{response}{RESET}")
     logger.info(f"{BLUE}--------- context usage metatadata info ---------{RESET}")
     logger.info(f"{BLUE} role:{role}{RESET}")
     logger.info(f"{BLUE} model:{response.model}{RESET}")
@@ -79,7 +79,7 @@ def get_openai_usage_metadata(response):
 
 def get_openllm_usage_metadata(response):
 
-    logger.info(f"{BLUE} openllm response:{response}{RESET}")
+    # logger.info(f"{BLUE} openllm response:{response}{RESET}")
     logger.info(f"{BLUE}--------- context usage metatadata info ---------{RESET}")
     # logger.info(f"{BLUE} role:{response.choices[0].message.role}{RESET}")
     logger.info(f"{BLUE} model:{response.model}{RESET}")

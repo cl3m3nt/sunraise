@@ -1,9 +1,12 @@
 from openai import OpenAI
 import json
+import logging
 from llm import LLMProvider
 from config import TOOL_SWITCH
 from config import BLUE, RESET
 from context import get_openllm_usage_metadata
+
+logger = logging.getLogger(__name__)
 
 
 class OpenLLMProvider(LLMProvider):
@@ -68,10 +71,8 @@ class OpenLLMProvider(LLMProvider):
 
                 for tool_call in tool_calls:
 
-                    print(
-                        "TOOL CALL:",
-                        tool_call.function.name,
-                        tool_call.function.arguments,
+                    logger.info(
+                        f"TOOL CALL:{tool_call.function.name} {tool_call.function.arguments}"
                     )
 
                     if tool_call.function.name in TOOL_SWITCH:
@@ -100,7 +101,7 @@ class OpenLLMProvider(LLMProvider):
                                 "farewell", json.loads(tool_call.function.arguments)
                             )
 
-                        print(f"{BLUE} greeting/farewell result:{result}{RESET}")
+                        logger.info(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for ARITHM server
@@ -122,7 +123,7 @@ class OpenLLMProvider(LLMProvider):
                                 "multiply", json.loads(tool_call.function.arguments)
                             )
 
-                        print(f"{BLUE} add/multiply result:{result}{RESET}")
+                        logger.info(f"{BLUE} add/multiply result:{result}{RESET}")
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for CALENDAR server
@@ -139,7 +140,9 @@ class OpenLLMProvider(LLMProvider):
                                 json.loads(tool_call.function.arguments),
                             )
 
-                        print(f"{BLUE} get calendar events result:{result}{RESET}")
+                        logger.info(
+                            f"{BLUE} get calendar events result:{result}{RESET}"
+                        )
 
                     else:
                         result = f"Error: unknown tool '{tool_call.function.name}'"

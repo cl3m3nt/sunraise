@@ -1,9 +1,12 @@
+import logging
 from google import genai
 from google.genai import types
 from llm import LLMProvider
 from config import TOOL_SWITCH
 from config import BLUE, RESET
 from context import get_google_usage_metadata
+
+logger = logging.getLogger(__name__)
 
 
 class GoogleProvider(LLMProvider):
@@ -16,10 +19,6 @@ class GoogleProvider(LLMProvider):
         self.args = args
 
     def __call__(self, conversation, mcp_managers: dict) -> str:
-
-        # self.args unused as tools are defined by config
-
-        # print(f"{BLUE}debugging mcp tools{RESET}")
 
         # initial response
         response = self.client.models.generate_content(
@@ -45,15 +44,15 @@ class GoogleProvider(LLMProvider):
                 if getattr(tool_call, "function_call", None):
                     tool_call_function = tool_call.function_call
 
-                    print(
-                        "TOOL CALL:", tool_call_function.name, tool_call_function.args
+                    logger.info(
+                        "TOOL CALL:tool_call_function.name tool_call_function.args"
                     )
 
                     if tool_call_function.name in TOOL_SWITCH:
                         tool_function = TOOL_SWITCH[tool_call_function.name]
-                        print(f"{BLUE}tool_function:{tool_function}{RESET}")
+                        logger.info(f"{BLUE}tool_function:{tool_function}{RESET}")
                         result = tool_function(**tool_call_function.args)
-                        print(f"{BLUE} tools result:{result}{RESET}")
+                        logger.info(f"{BLUE} tools result:{result}{RESET}")
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for GREETINGS server
@@ -71,7 +70,7 @@ class GoogleProvider(LLMProvider):
                         elif tool_call_function.name == "farewell":
                             result = tool_function("farewell", tool_call_function.args)
 
-                        print(f"{BLUE} greeting/farewell result:{result}{RESET}")
+                        logger.info(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for ARITHM server
@@ -89,7 +88,7 @@ class GoogleProvider(LLMProvider):
                         elif tool_call_function.name == "multiply":
                             result = tool_function("multiply", tool_call_function.args)
 
-                        print(f"{BLUE} add/multiply result:{result}{RESET}")
+                        logger.info(f"{BLUE} add/multiply result:{result}{RESET}")
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for CALENDAR server
@@ -105,7 +104,9 @@ class GoogleProvider(LLMProvider):
                                 "get_calendar_events", tool_call_function.args
                             )
 
-                        print(f"{BLUE} get calendar events result:{result}{RESET}")
+                        logger.info(
+                            f"{BLUE} get calendar events result:{result}{RESET}"
+                        )
 
                     else:
                         result = f"Error: unknown tool '{tool_call_function.name}'"
@@ -117,7 +118,7 @@ class GoogleProvider(LLMProvider):
                         response={"result": result},
                     )
                 )
-                print(f"{BLUE} tool results:{tool_results}{RESET}")
+                logger.info(f"{BLUE} tool results:{tool_results}{RESET}")
 
             # final response
             response_with_tool = self.client.models.generate_content(
@@ -146,8 +147,6 @@ class GoogleProvider(LLMProvider):
         for part in model_turn.parts:
             if getattr(part, "text", None):
                 text = part.text
-                # print(f"{BLUE}---- text ----{RESET}")
-                # print(text)
                 texts.append(text)
 
         return "\n".join(texts).strip()

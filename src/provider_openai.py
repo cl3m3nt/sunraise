@@ -1,9 +1,12 @@
 from openai import OpenAI
 import json
+import logging
 from llm import LLMProvider
 from config import TOOL_SWITCH
 from config import BLUE, RESET
 from context import get_openai_usage_metadata
+
+logger = logging.getLogger(__name__)
 
 
 class OpenAIProvider(LLMProvider):
@@ -37,11 +40,11 @@ class OpenAIProvider(LLMProvider):
             tool_results = []
 
             for tool_call in tool_calls:
-                print("TOOL CALL:", tool_call.name, tool_call.arguments)
+                logger.info(f"TOOL CALL:{tool_call.name} {tool_call.arguments}")
 
                 if tool_call.name in TOOL_SWITCH:
                     tool_function = TOOL_SWITCH[tool_call.name]
-                    print(f"{BLUE}tool_function:{tool_function}{RESET}")
+                    logger.info(f"{BLUE}tool_function:{tool_function}{RESET}")
                     tool_function_args = json.loads(tool_call.arguments)
                     result = tool_function(**tool_function_args)
 
@@ -61,7 +64,7 @@ class OpenAIProvider(LLMProvider):
                     elif tool_call.name == "farewell":
                         result = tool_function("farewell", tool_function_args)
 
-                    print(f"{BLUE} greeting/farewell result:{result}{RESET}")
+                    logger.info(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
                 # ------------------------------------
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for ARITHM server
@@ -79,7 +82,7 @@ class OpenAIProvider(LLMProvider):
                     elif tool_call.name == "multiply":
                         result = tool_function("multiply", tool_function_args)
 
-                    print(f"{BLUE} add/multiply result:{result}{RESET}")
+                    logger.info(f"{BLUE} add/multiply result:{result}{RESET}")
 
                 # ------------------------------------
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for CALENDAR server
@@ -96,7 +99,7 @@ class OpenAIProvider(LLMProvider):
                             "get_calendar_events", tool_function_args
                         )
 
-                    print(f"{BLUE} get calendar events result:{result}{RESET}")
+                    logger.info(f"{BLUE} get calendar events result:{result}{RESET}")
 
                 else:
                     result = f"Error: unknown tool '{tool_call.name}'"

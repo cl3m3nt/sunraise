@@ -105,46 +105,23 @@ class MCPClient:
         # like if there is a workflow to get and process info with the LLM
 
         if tool_name == "get_calendar_events":
-            print("--- Getting calendar info ---")
-            # await asyncio.sleep(5)
-            # print("--- Finalizing calendar workflow ---")
-            # await asyncio.sleep(3)
-            # get_waiting()
+            logger.info("--- Getting calendar info ---")
 
         elif tool_name == "add":
-            print(f"--- Adding  {arguments} ---")
-            # await asyncio.sleep(5)
-            # print("--- Finalizing addition workflow ---")
-            # await asyncio.sleep(3)
-            # get_waiting()
+            logger.info(f"--- Adding  {arguments} ---")
 
         elif tool_name == "multiply":
-            print(f"--- Multiplying  {arguments} ---")
-            # await asyncio.sleep(5)
-            # print("--- Finalizing multiplication workflow ---")
-            # await asyncio.sleep(3)
-
-            # get_waiting()
+            logger.info(f"--- Multiplying  {arguments} ---")
 
         elif tool_name == "greetings":
-            print(f"--- Greetings  {arguments} ---")
-            # await asyncio.sleep(5)
-            # print("--- Finalizing greetings workflow ---")
-            # await asyncio.sleep(3)
-
-            # get_waiting()
+            logger.info(f"--- Greetings  {arguments} ---")
 
         elif tool_name == "farewell":
-            print(f"--- Farewell  {arguments} ---")
-            # await asyncio.sleep(5)
-            # print("--- Finalizing farewell workflow ---")
-            # await asyncio.sleep(3)
-
-            # get_waiting()
+            logger.info(f"--- Farewell  {arguments} ---")
 
         # Send the MCP primitive msg 'call_tool()' over the MCP session and wait server response
         response = await self.session.call_tool(tool_name, arguments or {})
-        print(f"\nExecuted tool {tool_name} result:", response.structuredContent)
+        logger.info(f"\nExecuted tool {tool_name} result:{response.structuredContent}")
 
         return self._result_to_text(response)
 
