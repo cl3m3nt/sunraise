@@ -311,57 +311,6 @@ if __name__ == "__main__":
             a = Agent("googleAgent", google_llm, "system")
 
         # ---------------------------------------------------------------------------
-        # OPENLLM PROVIDER
-        # ---------------------------------------------------------------------------
-        elif provider == "openllm":
-
-            # LOCAL TOOLS
-            tools = [
-                openllm_weather_tool,
-                openllm_current_time_tool,
-                openllm_read_skill_tool,
-            ]
-
-            # MCP SERVERS TOOLS
-            add_mcp_servers_tools_openllm(mcp_servers_tools, tools)
-
-            logger.info("----------- LISTING local + mcp Tools -----------")
-            tools_name = []
-            for t in tools:
-                tools_name.append(t["function"]["name"])
-            logger.info(tools_name)
-
-            if react is not None:
-
-                logger.info(
-                    "----------- BUILDING System instruction with MCP -----------"
-                )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
-
-                openllm_config = REACT_SYSTEM_INSTRUCTION_WITH_MCP
-
-            else:
-
-                logger.info(
-                    "----------- BUILDING System instruction with MCP -----------"
-                )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
-
-                openllm_config = SYSTEM_INSTRUCTION_WITH_MCP
-
-            openllm_llm = OpenLLMProvider(
-                provider_cfg["name"],
-                provider_cfg["model"],
-                provider_cfg["api_key"],
-                provider_cfg["base_url"],
-                provider_cfg["temperature"],
-                None,
-                openllm_config,
-                *tools,
-            )
-            a = Agent("openllmAgent", openllm_llm, "system")
-
-        # ---------------------------------------------------------------------------
         # MISTRAL PROVIDER
         # ---------------------------------------------------------------------------
         elif provider == "mistral":
@@ -373,7 +322,8 @@ if __name__ == "__main__":
             ]
 
             # MCP SERVERS TOOLS
-            add_mcp_servers_tools_mistral(mcp_servers_tools, tools)
+            if mcp == "yes":
+                add_mcp_servers_tools_mistral(mcp_servers_tools, tools)
 
             logger.info("----------- LISTING local + mcp Tools -----------")
             tools_name = []
@@ -389,18 +339,18 @@ if __name__ == "__main__":
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
 
-                mistral_config = REACT_SYSTEM_INSTRUCTION_WITH_MCP
+                mistral_config = REACT_SYSTEM_INSTRUCTION
 
             else:
 
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
 
-                mistral_config = SYSTEM_INSTRUCTION_WITH_MCP
+                mistral_config = SYSTEM_INSTRUCTION
 
             mistral_llm = MistralProvider(
                 provider_cfg["name"],
@@ -412,6 +362,58 @@ if __name__ == "__main__":
                 *tools,
             )
             a = Agent("mistralAgent", mistral_llm, "system")
+
+        # ---------------------------------------------------------------------------
+        # OPENLLM PROVIDER
+        # ---------------------------------------------------------------------------
+        elif provider == "openllm":
+
+            # LOCAL TOOLS
+            tools = [
+                openllm_weather_tool,
+                openllm_current_time_tool,
+                openllm_read_skill_tool,
+            ]
+
+            # MCP SERVERS TOOLS
+            if mcp == "yes":
+                add_mcp_servers_tools_openllm(mcp_servers_tools, tools)
+
+            logger.info("----------- LISTING local + mcp Tools -----------")
+            tools_name = []
+            for t in tools:
+                tools_name.append(t["function"]["name"])
+            logger.info(tools_name)
+
+            if react is not None:
+
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
+                )
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
+
+                openllm_config = REACT_SYSTEM_INSTRUCTION
+
+            else:
+
+                logger.info(
+                    "----------- BUILDING System instruction with MCP -----------"
+                )
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
+
+                openllm_config = SYSTEM_INSTRUCTION
+
+            openllm_llm = OpenLLMProvider(
+                provider_cfg["name"],
+                provider_cfg["model"],
+                provider_cfg["api_key"],
+                provider_cfg["base_url"],
+                provider_cfg["temperature"],
+                None,
+                openllm_config,
+                *tools,
+            )
+            a = Agent("openllmAgent", openllm_llm, "system")
 
         # ---------------------------------------------------------------------------
         # OPENAI PROVIDER
@@ -426,7 +428,8 @@ if __name__ == "__main__":
             ]
 
             # MCP SERVERS TOOLS
-            add_mcp_servers_tools_openai(mcp_servers_tools, tools)
+            if mcp == "yes":
+                add_mcp_servers_tools_openai(mcp_servers_tools, tools)
 
             # SKILLS
             skills = get_skills(SKILLS_DIR)
@@ -442,21 +445,19 @@ if __name__ == "__main__":
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{REACT_SYSTEM_INSTRUCTION}{RESET}")
 
                 openai_config = build_openai_system_prompt(
-                    REACT_SYSTEM_INSTRUCTION_WITH_MCP, skills
+                    REACT_SYSTEM_INSTRUCTION, skills
                 )
             else:
 
                 logger.info(
                     "----------- BUILDING System instruction with MCP -----------"
                 )
-                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION_WITH_MCP}{RESET}")
+                logger.info("\n" + f"{GREEN}{SYSTEM_INSTRUCTION}{RESET}")
 
-                openai_config = build_openai_system_prompt(
-                    SYSTEM_INSTRUCTION_WITH_MCP, skills
-                )
+                openai_config = build_openai_system_prompt(SYSTEM_INSTRUCTION, skills)
 
             openai_llm = OpenAIProvider(
                 provider_cfg["name"],
@@ -722,6 +723,62 @@ if __name__ == "__main__":
                         }
 
                     # ---------------------------------------------------------------------------
+                    # MISTRAL AGENT PROCESSING - DEFAULT AND REACT
+                    # ---------------------------------------------------------------------------
+
+                    elif provider == "mistral":
+
+                        print(
+                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
+                        )
+
+                        if not react:
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
+
+                            console.print("[green]✓ Agent response received![/green]")
+
+                            agent_message = {
+                                "role": "assistant",
+                                "content": agent_response,
+                            }
+
+                        elif react:
+
+                            console = Console()
+                            with console.status(
+                                "[yellow]Shining for agent response...[/yellow]",
+                                spinner="dots",
+                                spinner_style="yellow",
+                            ):
+
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
+                            console.print("[green]✓ Agent response received![/green]")
+
+                            agent_message = {
+                                "role": "assistant",
+                                "content": agent_response,
+                            }
+
+                    # ---------------------------------------------------------------------------
                     # OPENAI AGENT PROCESSING - DEFAULT AND REACT
                     # ---------------------------------------------------------------------------
 
@@ -737,8 +794,10 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-
-                                agent_response = a(conversation, mcp_managers)
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -750,9 +809,15 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
@@ -777,8 +842,10 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-
-                                agent_response = a(conversation, mcp_managers)
+                                if mcp == "yes":
+                                    agent_response = a(conversation, mcp_managers)
+                                else:
+                                    agent_response = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -790,61 +857,21 @@ if __name__ == "__main__":
                                 spinner="dots",
                                 spinner_style="yellow",
                             ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
+                                if mcp == "yes":
+                                    agent_response = a.react_call(
+                                        conversation, mcp_managers, react
+                                    )
+                                else:
+                                    agent_response = a.react_call(
+                                        conversation, None, react
+                                    )
+
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
                             "role": "assistant",
                             "content": agent_response,
                         }
-
-                    # ---------------------------------------------------------------------------
-                    # MISTRAL AGENT PROCESSING - DEFAULT AND REACT
-                    # ---------------------------------------------------------------------------
-
-                    elif provider == "mistral":
-
-                        print(
-                            f"{YELLOW}---- conversation step {conversation_index} ---{RESET}"
-                        )
-
-                        if not react:
-
-                            console = Console()
-                            with console.status(
-                                "[yellow]Shining for agent response...[/yellow]",
-                                spinner="dots",
-                                spinner_style="yellow",
-                            ):
-
-                                agent_response = a(conversation, mcp_managers)
-
-                            console.print("[green]✓ Agent response received![/green]")
-
-                            agent_message = {
-                                "role": "assistant",
-                                "content": agent_response,
-                            }
-
-                        elif react:
-
-                            console = Console()
-                            with console.status(
-                                "[yellow]Shining for agent response...[/yellow]",
-                                spinner="dots",
-                                spinner_style="yellow",
-                            ):
-                                agent_response = a.react_call(
-                                    conversation, mcp_managers, react
-                                )
-                            console.print("[green]✓ Agent response received![/green]")
-
-                            agent_message = {
-                                "role": "assistant",
-                                "content": agent_response,
-                            }
 
                     # ---------------------------------------------------------------------------
                     # DUMMY AGENT PROCESSING - DEFAULT

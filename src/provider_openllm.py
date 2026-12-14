@@ -29,7 +29,8 @@ class OpenLLMProvider(LLMProvider):
         self.config = config
         self.args = args
 
-    def __call__(self, conversation, mcp_managers) -> str:
+    def __call__(self, conversation, mcp_managers: dict | None):
+
         # defining tool from self.args
         tools = list(self.args)
 
@@ -213,7 +214,7 @@ class OpenLLMProvider(LLMProvider):
 
             return function_calls
 
-    def react_call(self, conversation, mcp_managers, max_steps):
+    def react_call(self, conversation, mcp_managers: dict | None, max_steps):
         # defining tool from self.args
         tools = list(self.args)
 
