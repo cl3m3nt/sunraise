@@ -1,6 +1,6 @@
 # Sunraise
 
-A modular Python CLI for multi-turn conversations with LLM agents (**v0.1.5**).
+A modular Python CLI for multi-turn conversations with LLM agents (**v0.1.6**).
 
 ## What it does
 
