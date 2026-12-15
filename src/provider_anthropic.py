@@ -37,6 +37,8 @@ class AnthropicProvider(LLMProvider):
             tools=tools,
         )
 
+        print(response)
+
         self.last_context_metadata = get_anthropic_usage_metadata(response)
 
         # tool_calls built from block
@@ -141,11 +143,11 @@ class AnthropicProvider(LLMProvider):
 
             self.last_context_metadata = get_anthropic_usage_metadata(response)
 
-            return response_with_tool.content[0].text
+            return response_with_tool.content[0].text, response_with_tool
 
         else:
 
-            return response.content[0].text
+            return response.content[0].text, response
 
     def extract_text(self, model_turn) -> str:
         """Extract text content from an Anthropic message."""

@@ -2,6 +2,7 @@ from conversation import save_conversation
 from conversation import serialize_google_conversation
 from conversation import serialize_openai_conversation
 from conversation import serialize_anthropic_conversation
+from conversation import get_anthropic_conversation_raw
 from config import get_commands, CMD
 from config import get_tools_name
 from config import get_skills_name
@@ -48,6 +49,7 @@ def do_mcp(provider, mcp, mcp_managers):
 def do_commands(
     user_prompt,
     conversation,
+    conversation_raw,
     conversation_uuid,
     react,
     provider,
@@ -72,6 +74,14 @@ def do_commands(
     # Available cmd
     elif user_prompt == "/cmd":
         get_commands(CMD)
+
+    # Conversation
+    elif user_prompt == "/conversation":
+        print(f"{conversation}")
+
+    # Conversation
+    elif user_prompt == "/conversation_raw":
+        print(f"{get_anthropic_conversation_raw(conversation_raw)}")
 
     # Conversation id
     elif user_prompt == "/conversation_id":

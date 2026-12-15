@@ -34,10 +34,10 @@ def _encode_bytes(obj):
     return obj
 
 
-def store_anthropic_conversation(conversation):
+def get_anthropic_conversation_raw(conversation_raw):
     """Helper to serialize TextBlock and ToolBlock from anthropic conversation"""
-    out = []
-    return out
+    for message in conversation_raw:
+        print(message)
 
 
 def serialize_anthropic_conversation(conversation):
