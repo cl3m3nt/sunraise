@@ -46,6 +46,7 @@ CMD = {
     "/cmd": "available commands",
     "/conversation_id": "conversation id",
     "/conversation_raw": "conversation raw details",
+    "/conversation_raw_dict": "conversation raw dict details",
     "/context": "last context metadata info",
     "/exit": "exit/quit agent current session",
     "/mcp": "available mcp server(s)",

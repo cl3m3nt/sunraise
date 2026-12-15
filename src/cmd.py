@@ -3,6 +3,7 @@ from conversation import serialize_google_conversation
 from conversation import serialize_openai_conversation
 from conversation import serialize_anthropic_conversation
 from conversation import get_anthropic_conversation_raw
+from conversation import serialize_anthropic_conversation_raw
 from config import get_commands, CMD
 from config import get_tools_name
 from config import get_skills_name
@@ -79,9 +80,13 @@ def do_commands(
     elif user_prompt == "/conversation":
         print(f"{conversation}")
 
-    # Conversation
+    # Conversation raw
     elif user_prompt == "/conversation_raw":
         print(f"{get_anthropic_conversation_raw(conversation_raw)}")
+
+    # Conversation raw
+    elif user_prompt == "/conversation_raw_dict":
+        print(f"{serialize_anthropic_conversation_raw(conversation_raw)}")
 
     # Conversation id
     elif user_prompt == "/conversation_id":

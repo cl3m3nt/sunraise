@@ -35,9 +35,17 @@ def _encode_bytes(obj):
 
 
 def get_anthropic_conversation_raw(conversation_raw):
-    """Helper to serialize TextBlock and ToolBlock from anthropic conversation"""
     for message in conversation_raw:
         print(message)
+
+
+def serialize_anthropic_conversation_raw(conversation_raw):
+    for message in conversation_raw:
+        if type(message) is not dict:
+            message_dict = message.model_dump(mode="json")
+            print(message_dict)
+        else:
+            print(message)
 
 
 def serialize_anthropic_conversation(conversation):
