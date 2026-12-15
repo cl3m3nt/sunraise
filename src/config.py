@@ -44,7 +44,7 @@ TOOL_SWITCH = {
 CMD = {
     "/agent": "agent name and id",
     "/cmd": "available commands",
-    "/conversation": "conversation id",
+    "/conversation_id": "conversation id",
     "/context": "last context metadata info",
     "/exit": "exit/quit agent current session",
     "/mcp": "available mcp server(s)",
@@ -95,7 +95,7 @@ def get_provider_config_map():
         },
         "dummy": {
             "name": "dummy",
-            "model": "dummy model",
+            "model": "dummy",
             "api_key": "api",
             "temperature": 0,
         },

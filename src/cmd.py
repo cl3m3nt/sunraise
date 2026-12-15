@@ -74,15 +74,15 @@ def do_commands(
         get_commands(CMD)
 
     # Conversation id
-    elif user_prompt == "/conversation":
+    elif user_prompt == "/conversation_id":
         print(f"{conversation_uuid}")
 
     # Last Context metadata
-    elif user_prompt == "/context":
+    elif user_prompt == "/context" and provider != "dummy":
         print(f"context usage info: {agent.LLMProvider.last_context_metadata}")
 
     # MCP server information
-    elif user_prompt == "/mcp" and mcp == "yes":
+    elif user_prompt == "/mcp" and mcp == "yes" and provider != "dummy":
         do_mcp(provider, mcp, mcp_managers)
 
     # Model information
@@ -90,18 +90,18 @@ def do_commands(
         print(f"{provider_model}")
 
     # Skills list
-    elif user_prompt == "/skills":
+    elif user_prompt == "/skills" and provider != "dummy":
         get_skills_name(skills)
 
     # System Prompt
-    elif user_prompt == "/system":
+    elif user_prompt == "/system" and provider != "dummy":
         if react is None:
             print(SYSTEM_INSTRUCTION)
         else:
             print(REACT_SYSTEM_INSTRUCTION)
 
     # Tools list
-    elif user_prompt == "/tools":
+    elif user_prompt == "/tools" and provider != "dummy":
         get_tools_name(tools_name)
 
     # Conversation keep going

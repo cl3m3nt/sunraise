@@ -4,7 +4,7 @@ from llm import LLMProvider
 class DummyProvider(LLMProvider):
     provider = "dummy"
 
-    def __call__(self, message) -> str:
+    def __call__(self, message, mcp_managers: list | None) -> str:
         response = f"You said: {message}"
         return response
 

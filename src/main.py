@@ -534,8 +534,8 @@ if __name__ == "__main__":
                     provider,
                     a,
                     provider_model,
-                    skills,
-                    tools_name,
+                    skills if provider != "dummy" else None,
+                    tools_name if provider != "dummy" else None,
                     mcp,
                     mcp_managers if mcp == "yes" else None,
                 )
@@ -862,6 +862,7 @@ if __name__ == "__main__":
                     print("Bye!")
 
                 else:
+                    print("ici")
                     agent_response = a(user_prompt)
                     print(f"[agent]:{agent_response}")
 
