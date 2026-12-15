@@ -39,17 +39,11 @@ from config import build_openllm_system_prompt
 from config import build_mistral_system_prompt
 from config import build_system_with_mcp
 from config import YELLOW, GREEN, RESET
-from config import get_commands, CMD
-from config import get_tools_name
-from config import get_skills_name
+
+from cmd import do_commands
 
 from skills_loader import get_skills
 from skills_loader import SKILLS_DIR
-
-from conversation import save_conversation
-from conversation import serialize_google_conversation
-from conversation import serialize_openai_conversation
-from conversation import serialize_anthropic_conversation
 
 
 # saving load_dotenv() as boolean for downstream check
@@ -480,7 +474,7 @@ if __name__ == "__main__":
         # MAIN CONVERSATION LOOP
         # ---------------------------------------------------------------------------
 
-        active_conversation = True
+        ACTIVE_CONVERSATION = True
 
         conversation_uuid = uuid.uuid4()
 
@@ -500,7 +494,7 @@ if __name__ == "__main__":
             system_prompt = build_openllm_system_prompt(a.LLMProvider.config, skills)
             conversation.append(system_prompt)
 
-        while active_conversation:
+        while ACTIVE_CONVERSATION:
             current_messages = []
 
             # ---------------------------------------------------------------------------
@@ -530,96 +524,22 @@ if __name__ == "__main__":
             # store all user - agent messages into full conversation
             conversation.append(user_message)
 
-            # conversation exit condition
-            if user_prompt == "/exit" or user_prompt == "/quit" or user_prompt == "/q":
-                active_conversation = False
-
-                # saving conversation locally
-                if react is None or (
-                    provider != "google"
-                    and provider != "openai"
-                    and provider != "anthropic"
-                ):
-                    save_conversation(a, conversation, conversation_uuid)
-                elif provider == "anthropic":
-                    serialized_conversation = serialize_anthropic_conversation(
-                        conversation
-                    )
-                    conversation_path = save_conversation(
-                        a, serialized_conversation, conversation_uuid
-                    )
-                elif provider == "google":
-                    serialized_conversation = serialize_google_conversation(
-                        conversation
-                    )
-                    conversation_path = save_conversation(
-                        a, serialized_conversation, conversation_uuid
-                    )
-                elif provider == "openllm":
-                    serialized_conversation = serialize_google_conversation(
-                        conversation
-                    )
-                    conversation_path = save_conversation(
-                        a, serialized_conversation, conversation_uuid
-                    )
-                elif provider == "openai":
-                    serialized_conversation = serialize_openai_conversation(
-                        conversation
-                    )
-                    conversation_path = save_conversation(
-                        a, serialized_conversation, conversation_uuid
-                    )
-
-                print("Bye!")
-
-            # Agent id
-            elif user_prompt == "/agent":
-                print(f"agent name:{a.name}, agent id:{a.identity}")
-
-            # Available cmd
-            elif user_prompt == "/cmd":
-                get_commands(CMD)
-
-            # Conversation id
-            elif user_prompt == "/conversation":
-                print(f"{conversation_uuid}")
-
-            # Last Context metadata
-            elif user_prompt == "/context":
-                print(f"context usage info: {a.LLMProvider.last_context_metadata}")
-
-            # MCP server information
-            elif user_prompt == "/mcp":
-                if provider != "dummy" and mcp == "yes":
-                    print(f"MCP servers: {', '.join(mcp_managers)}")
-                    for mcp_manager in mcp_managers.values():
-                        print(
-                            f"MCP server: {mcp_manager.name}, "
-                            f"status: {mcp_manager.mcp_client.server_status}"
-                        )
-                        for t in mcp_manager.mcp_client.tools:
-                            print(f"tool:{t["name"]}, {t["description"]}")
-                else:
-                    print("No MCP server available")
-
-            # Model information
-            elif user_prompt == "/model":
-                print(f"{provider_model}")
-
-            # Skills list
-            elif user_prompt == "/skills":
-                get_skills_name(skills)
-
-            # System Prompt
-            elif user_prompt == "/system":
-                if react is None:
-                    print(SYSTEM_INSTRUCTION)
-                else:
-                    print(REACT_SYSTEM_INSTRUCTION)
-
-            # Tools list
-            elif user_prompt == "/tools":
-                get_tools_name(tools_name)
+            # Execute user prompt against available cli commands
+            if user_prompt.startswith("/"):
+                ACTIVE_CONVERSATION = do_commands(
+                    user_prompt,
+                    conversation,
+                    conversation_uuid,
+                    react,
+                    provider,
+                    a,
+                    mcp,
+                    mcp_managers,
+                    provider_model,
+                    skills,
+                    tools_name,
+                )
+                continue
 
             # conversation loop
             else:
