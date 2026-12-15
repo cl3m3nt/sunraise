@@ -533,11 +533,11 @@ if __name__ == "__main__":
                     react,
                     provider,
                     a,
-                    mcp,
-                    mcp_managers,
                     provider_model,
                     skills,
                     tools_name,
+                    mcp,
+                    mcp_managers if mcp == "yes" else None,
                 )
                 continue
 

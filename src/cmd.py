@@ -52,11 +52,11 @@ def do_commands(
     react,
     provider,
     agent,
-    mcp,
-    mcp_managers,
     provider_model,
     skills,
     tools_name,
+    mcp,
+    mcp_managers: list = None,
 ):
 
     if user_prompt == "/exit" or user_prompt == "/quit" or user_prompt == "/q":
@@ -82,7 +82,7 @@ def do_commands(
         print(f"context usage info: {agent.LLMProvider.last_context_metadata}")
 
     # MCP server information
-    elif user_prompt == "/mcp":
+    elif user_prompt == "/mcp" and mcp == "yes":
         do_mcp(provider, mcp, mcp_managers)
 
     # Model information
