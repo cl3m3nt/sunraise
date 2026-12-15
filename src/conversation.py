@@ -9,17 +9,6 @@ from anthropic.types import TextBlock, ToolUseBlock
 _BYTES_KEY = "__bytes__"
 
 
-# helper to debug conversation
-def debug_conversation(current_messages, conversation):
-    print("\n")
-    print("Debug:")
-    print("[current messages]:")
-    print(current_messages)
-    print("[conversation]:")
-    print(conversation)
-    print("\n")
-
-
 def save_conversation(agent, conversation, conversation_uuid):
     """Save User/Agent conversation locally"""
     print("Saving conversation")
@@ -45,6 +34,23 @@ def _encode_bytes(obj):
     return obj
 
 
+def serialize_anthropic_conversation(conversation):
+    """Helper to serialize TextBlock and ToolBlock from anthropic conversation"""
+    out = []
+    for c in conversation:
+        new_blocks = []
+        for block in c["content"]:
+            if type(block) in [TextBlock, ToolUseBlock]:
+                block = block.to_json()
+                new_blocks.append(block)
+            else:
+                new_blocks.append(block)
+        if new_blocks != c["content"]:
+            c = {**c, "content": new_blocks}
+        out.append(c)
+    return out
+
+
 def serialize_google_conversation(conversation):
     """Faithful, JSON-safe view of a mixed list (plain dicts + genai Content)."""
     out = []
@@ -65,22 +71,5 @@ def serialize_openai_conversation(conversation):
             c = json.loads(c.to_json())
         # if type(c) in [ResponseFunctionToolCall, ResponseReasoningItem]:
         #   c = c.to_json()
-        out.append(c)
-    return out
-
-
-def serialize_anthropic_conversation(conversation):
-    """Helper to serialize TextBlock and ToolBlock from anthropic conversation"""
-    out = []
-    for c in conversation:
-        new_blocks = []
-        for block in c["content"]:
-            if type(block) in [TextBlock, ToolUseBlock]:
-                block = block.to_json()
-                new_blocks.append(block)
-            else:
-                new_blocks.append(block)
-        if new_blocks != c["content"]:
-            c = {**c, "content": new_blocks}
         out.append(c)
     return out
