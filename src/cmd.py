@@ -30,9 +30,11 @@ def do_quit(conversation, conversation_raw, conversation_uuid, react, provider, 
         serialized_conversation_raw = serialize_anthropic_conversation_raw(
             conversation_raw
         )
-        save_conversation(agent, serialized_conversation, conversation_uuid)
-        save_conversation(agent, serialized_conversation_raw, conversation_uuid)
-        print("saving conversation_raw")
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+        save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
+        save_conversation_raw(
+            agent, serialized_conversation_raw, conversation_uuid, timestamp
+        )
 
     elif provider == "google":
         serialized_conversation = serialize_google_conversation(conversation)

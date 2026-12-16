@@ -11,7 +11,6 @@ _BYTES_KEY = "__bytes__"
 
 def save_conversation(agent, conversation, conversation_uuid, timestamp):
     """Save User/Agent conversation locally"""
-    print("Saving conversation")
     folder_path = "conversation/conversation_" + timestamp
     Path(folder_path).mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
@@ -20,12 +19,14 @@ def save_conversation(agent, conversation, conversation_uuid, timestamp):
         "w",
     ) as f:
         json.dump(conversation, f)
+    print(
+        f"Saving conversation in {folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
+    )
     return f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
 
 
 def save_conversation_raw(agent, conversation_raw, conversation_uuid, timestamp):
     """Save User/Agent conversation locally"""
-    print("Saving conversation raw")
     folder_path = "conversation/conversation_" + timestamp
     Path(folder_path).mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
@@ -34,6 +35,9 @@ def save_conversation_raw(agent, conversation_raw, conversation_uuid, timestamp)
         "w",
     ) as f:
         json.dump(conversation_raw, f)
+    print(
+        f"Saving conversation in {folder_path}/conversation_raw_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
+    )
     return f"{folder_path}/conversation_raw_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
 
 

@@ -586,11 +586,11 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a.react_call(
+                                    agent_response_txt, agent_response = a.react_call(
                                         conversation, mcp_managers, react
                                     )
                                 else:
-                                    agent_response = a.react_call(
+                                    agent_response_txt, agent_response = a.react_call(
                                         conversation, None, react
                                     )
 

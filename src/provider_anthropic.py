@@ -196,7 +196,7 @@ class AnthropicProvider(LLMProvider):
 
             # Exiting ReAct loop
             if not tool_calls:
-                return thought
+                return thought, response
 
             # Preparing input with tool calls
             if tool_calls:
