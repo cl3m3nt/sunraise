@@ -71,17 +71,19 @@ def serialize_anthropic_conversation_raw(conversation_raw):
 def serialize_anthropic_conversation(conversation):
     """Helper to serialize TextBlock and ToolBlock from anthropic conversation"""
     out = []
-    for c in conversation:
+    for message in conversation:
         new_blocks = []
-        for block in c["content"]:
+        for block in message["content"]:
+            print(block)
             if type(block) in [TextBlock, ToolUseBlock]:
                 block = block.to_json()
                 new_blocks.append(block)
             else:
                 new_blocks.append(block)
-        if new_blocks != c["content"]:
-            c = {**c, "content": new_blocks}
-        out.append(c)
+        if new_blocks != message["content"]:
+            print(message)
+            message = {**message, "content": new_blocks}
+        out.append(message)
     return out
 
 

@@ -25,6 +25,9 @@ class AnthropicProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
+        print(f"{BLUE}input conversation{RESET}")
+        print(conversation)
+
         # initial response
         response = self.client.messages.create(
             model=self.model,
@@ -36,6 +39,9 @@ class AnthropicProvider(LLMProvider):
             messages=conversation,
             tools=tools,
         )
+
+        print(f"{BLUE}initial response{RESET}")
+        print(response)
 
         self.last_context_metadata = get_anthropic_usage_metadata(response)
 
@@ -130,6 +136,14 @@ class AnthropicProvider(LLMProvider):
             # initial response + prepared_tool_result
             prepared_input_with_tools.append(prepared_tool_result)
 
+            print(f"{BLUE}prepared tools results{RESET}")
+            print(prepared_input_with_tools)
+
+            # conversation + prepared input with tools
+            print(f"{BLUE}conversation + prepared input with tools{RESET}")
+
+            print(conversation + prepared_input_with_tools)
+
             # final response
             response_with_tool = self.client.messages.create(
                 model=self.model,
@@ -138,6 +152,9 @@ class AnthropicProvider(LLMProvider):
                 messages=conversation + prepared_input_with_tools,
                 tools=tools,
             )
+
+            print(f"{BLUE}response with tools{RESET}")
+            print(response_with_tool)
 
             self.last_context_metadata = get_anthropic_usage_metadata(response)
 
