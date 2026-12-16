@@ -1,4 +1,4 @@
-from conversation import save_conversation
+from conversation import save_conversation, save_conversation_raw
 from conversation import serialize_google_conversation
 from conversation import serialize_openai_conversation
 from conversation import serialize_anthropic_conversation
@@ -7,19 +7,33 @@ from conversation import serialize_anthropic_conversation_raw
 from config import get_commands, CMD
 from config import get_tools_name
 from config import get_skills_name
+from datetime import datetime
 from system_prompt import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
 
 
-def do_quit(conversation, conversation_uuid, react, provider, agent):
+def do_quit(conversation, conversation_raw, conversation_uuid, react, provider, agent):
 
     # saving conversation locally
     if react is None or (
         provider != "google" and provider != "openai" and provider != "anthropic"
     ):
-        save_conversation(agent, conversation, conversation_uuid)
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+        save_conversation(agent, conversation, conversation_uuid, timestamp)
+        serialized_conversation_raw = serialize_anthropic_conversation_raw(
+            conversation_raw
+        )
+        save_conversation_raw(
+            agent, serialized_conversation_raw, conversation_uuid, timestamp
+        )
     elif provider == "anthropic":
         serialized_conversation = serialize_anthropic_conversation(conversation)
+        serialized_conversation_raw = serialize_anthropic_conversation_raw(
+            conversation_raw
+        )
         save_conversation(agent, serialized_conversation, conversation_uuid)
+        save_conversation(agent, serialized_conversation_raw, conversation_uuid)
+        print("saving conversation_raw")
+
     elif provider == "google":
         serialized_conversation = serialize_google_conversation(conversation)
         save_conversation(agent, serialized_conversation, conversation_uuid)
@@ -64,7 +78,9 @@ def do_commands(
 
     if user_prompt == "/exit" or user_prompt == "/quit" or user_prompt == "/q":
 
-        do_quit(conversation, conversation_uuid, react, provider, agent)
+        do_quit(
+            conversation, conversation_raw, conversation_uuid, react, provider, agent
+        )
         # Conversation Loop exit condition
         return False
 

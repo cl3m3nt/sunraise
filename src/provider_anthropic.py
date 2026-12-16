@@ -37,8 +37,6 @@ class AnthropicProvider(LLMProvider):
             tools=tools,
         )
 
-        print(response)
-
         self.last_context_metadata = get_anthropic_usage_metadata(response)
 
         # tool_calls built from block

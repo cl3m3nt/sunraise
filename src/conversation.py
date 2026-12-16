@@ -9,10 +9,10 @@ from anthropic.types import TextBlock, ToolUseBlock
 _BYTES_KEY = "__bytes__"
 
 
-def save_conversation(agent, conversation, conversation_uuid):
+def save_conversation(agent, conversation, conversation_uuid, timestamp):
     """Save User/Agent conversation locally"""
     print("Saving conversation")
-    folder_path = "conversation/conversation_" + datetime.now().strftime("%Y-%m-%d")
+    folder_path = "conversation/conversation_" + timestamp
     Path(folder_path).mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
     with open(
@@ -20,7 +20,21 @@ def save_conversation(agent, conversation, conversation_uuid):
         "w",
     ) as f:
         json.dump(conversation, f)
-    return f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}.json"
+    return f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
+
+
+def save_conversation_raw(agent, conversation_raw, conversation_uuid, timestamp):
+    """Save User/Agent conversation locally"""
+    print("Saving conversation raw")
+    folder_path = "conversation/conversation_" + timestamp
+    Path(folder_path).mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
+    with open(
+        f"{folder_path}/conversation_raw_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json",
+        "w",
+    ) as f:
+        json.dump(conversation_raw, f)
+    return f"{folder_path}/conversation_raw_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
 
 
 def _encode_bytes(obj):
@@ -40,12 +54,14 @@ def get_anthropic_conversation_raw(conversation_raw):
 
 
 def serialize_anthropic_conversation_raw(conversation_raw):
+    out = []
     for message in conversation_raw:
         if type(message) is not dict:
             message_dict = message.model_dump(mode="json")
-            print(message_dict)
+            out.append(message_dict)
         else:
-            print(message)
+            out.append(message)
+    return out
 
 
 def serialize_anthropic_conversation(conversation):
