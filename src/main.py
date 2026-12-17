@@ -571,9 +571,12 @@ if __name__ == "__main__":
                                         conversation, mcp_managers
                                     )
                                 else:
-                                    agent_response_txt, agent_response = a(
-                                        conversation, None
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -825,6 +828,10 @@ if __name__ == "__main__":
 
                     # appending agent_message to full conversation
                     if provider != "google" or react is None:
+                        if agent_prepared_tools_result is not None:
+                            conversation.append(json_initial_response)
+                            conversation.append(agent_prepared_tools_result)
+
                         conversation.append(agent_message)
 
                         conversation_raw.append(agent_response)

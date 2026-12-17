@@ -18,7 +18,11 @@ def do_quit(conversation, conversation_raw, conversation_uuid, react, provider, 
         provider != "google" and provider != "openai" and provider != "anthropic"
     ):
         timestamp = datetime.now().strftime("%Y-%m-%d")
-        save_conversation(agent, conversation, conversation_uuid, timestamp)
+
+        print("Entering do quit - Before saving conversation")
+        print(conversation)
+
+        # save_conversation(agent, conversation, conversation_uuid, timestamp)
         serialized_conversation_raw = serialize_anthropic_conversation_raw(
             conversation_raw
         )

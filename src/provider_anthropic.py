@@ -40,8 +40,13 @@ class AnthropicProvider(LLMProvider):
             tools=tools,
         )
 
-        print(f"{BLUE}initial response{RESET}")
-        print(response)
+        prepared_json_initial_response = {
+            "role": "assistant",
+            "content": response.content,
+        }
+
+        print(f"{BLUE}initial response json prepared{RESET}")
+        print(prepared_json_initial_response)
 
         self.last_context_metadata = get_anthropic_usage_metadata(response)
 
@@ -136,7 +141,7 @@ class AnthropicProvider(LLMProvider):
             # initial response + prepared_tool_result
             prepared_input_with_tools.append(prepared_tool_result)
 
-            print(f"{BLUE}prepared tools results{RESET}")
+            print(f"{BLUE}prepared input tools results{RESET}")
             print(prepared_input_with_tools)
 
             # conversation + prepared input with tools
@@ -158,11 +163,21 @@ class AnthropicProvider(LLMProvider):
 
             self.last_context_metadata = get_anthropic_usage_metadata(response)
 
-            return response_with_tool.content[0].text, response_with_tool
+            return (
+                response_with_tool.content[0].text,
+                response_with_tool,
+                prepared_json_initial_response,
+                prepared_tool_result,
+            )
 
         else:
 
-            return response.content[0].text, response
+            return (
+                response.content[0].text,
+                response,
+                prepared_json_initial_response,
+                None,
+            )
 
     def extract_text(self, model_turn) -> str:
         """Extract text content from an Anthropic message."""
