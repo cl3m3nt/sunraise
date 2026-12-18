@@ -18,7 +18,7 @@ def save_conversation(agent, conversation, conversation_uuid, timestamp):
         f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json",
         "w",
     ) as f:
-        json.dump(conversation, f)
+        json.dump(conversation, f, ensure_ascii=False)
     print(
         f"Saving conversation in {folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
     )
@@ -72,18 +72,17 @@ def serialize_anthropic_conversation(conversation):
     """Helper to serialize TextBlock and ToolBlock from anthropic conversation"""
     out = []
     for message in conversation:
-        new_blocks = []
-        for block in message["content"]:
-            print(block)
-            if type(block) in [TextBlock, ToolUseBlock]:
-                block = block.to_json()
-                new_blocks.append(block)
-            else:
-                new_blocks.append(block)
-        if new_blocks != message["content"]:
-            print(message)
-            message = {**message, "content": new_blocks}
-        out.append(message)
+        if message["role"] == "user":  # apply for user prompt or tool_result type
+            out.append(message)
+        elif message["role"] == "assistant":
+            new_blocks = []
+            if type(message["content"]) is not str:  # otherwise appending directly
+                for block in message["content"]:
+                    if type(block) in [TextBlock, ToolUseBlock]:
+                        block = block.model_dump(mode="json", exclude_none=True)
+                        new_blocks.append(block)
+                message = {**message, "content": new_blocks}
+            out.append(message)  # appending message directly or after reprocessing
     return out
 
 

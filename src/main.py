@@ -526,7 +526,7 @@ if __name__ == "__main__":
             # store all user - agent messages into full conversation
             conversation.append(user_message)
             # store all user - agent messages into full conversation in raw format
-            conversation_raw.append(user_message)
+            # conversation_raw.append(user_message)
 
             # Execute user prompt against available cli commands
             if user_prompt.startswith("/"):
@@ -592,12 +592,12 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response_txt, agent_response = a.react_call(
-                                        conversation, mcp_managers, react
+                                    agent_response_txt, agent_response, conversation = (
+                                        a.react_call(conversation, mcp_managers, react)
                                     )
                                 else:
-                                    agent_response_txt, agent_response = a.react_call(
-                                        conversation, None, react
+                                    agent_response_txt, agent_response, conversation = (
+                                        a.react_call(conversation, None, react)
                                     )
 
                             console.print("[green]✓ Agent response received![/green]")
@@ -830,14 +830,25 @@ if __name__ == "__main__":
                     # ---------------------------------------------------------------------------
 
                     # appending agent_message to full conversation
-                    if provider != "google" or react is None:
-                        if agent_prepared_tools_result is not None:
-                            conversation.append(json_initial_response)
-                            conversation.append(agent_prepared_tools_result)
+                    if provider != "google":
+                        if react is None:
+                            print("I am here in none react")
+                            if agent_prepared_tools_result is not None:
+                                conversation.append(json_initial_response)
+                                conversation.append(agent_prepared_tools_result)
 
-                        conversation.append(agent_message)
+                                # conversation_raw.append(json_initial_response)
+                                # conversation_raw.append(agent_prepared_tools_result)
 
-                        conversation_raw.append(agent_response)
+                        elif react:
+                            print("I am here in react")
+                            conversation.append(agent_message)
+                            conversation_raw.append(agent_response)
+                            print(conversation)
+
+                        conversation.append(
+                            agent_message
+                        )  # response with or without tools
 
                     conversation_index = conversation_index + 1
 

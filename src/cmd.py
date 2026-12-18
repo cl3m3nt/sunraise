@@ -1,4 +1,4 @@
-from conversation import save_conversation, save_conversation_raw
+from conversation import save_conversation
 from conversation import serialize_google_conversation
 from conversation import serialize_openai_conversation
 from conversation import serialize_anthropic_conversation
@@ -9,6 +9,7 @@ from config import get_tools_name
 from config import get_skills_name
 from datetime import datetime
 from system_prompt import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
+from config import BLUE, GREEN, RESET
 
 
 def do_quit(conversation, conversation_raw, conversation_uuid, react, provider, agent):
@@ -20,25 +21,19 @@ def do_quit(conversation, conversation_raw, conversation_uuid, react, provider, 
         timestamp = datetime.now().strftime("%Y-%m-%d")
 
         print("Entering do quit - Before saving conversation")
-        print(conversation)
-
-        # save_conversation(agent, conversation, conversation_uuid, timestamp)
-        serialized_conversation_raw = serialize_anthropic_conversation_raw(
-            conversation_raw
-        )
-        save_conversation_raw(
-            agent, serialized_conversation_raw, conversation_uuid, timestamp
-        )
-    elif provider == "anthropic":
         serialized_conversation = serialize_anthropic_conversation(conversation)
-        serialized_conversation_raw = serialize_anthropic_conversation_raw(
-            conversation_raw
-        )
+
+        serialized_conversation = serialize_anthropic_conversation(conversation)
+        print("New serialization ")
+        for message in serialized_conversation:
+            print(message)
         timestamp = datetime.now().strftime("%Y-%m-%d")
         save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
-        save_conversation_raw(
-            agent, serialized_conversation_raw, conversation_uuid, timestamp
-        )
+
+    elif provider == "anthropic":  # when react is set
+        serialized_conversation = serialize_anthropic_conversation(conversation)
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+        save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
 
     elif provider == "google":
         serialized_conversation = serialize_google_conversation(conversation)
@@ -108,7 +103,12 @@ def do_commands(
 
     # Conversation raw
     elif user_prompt == "/conversation_raw_dict":
-        print(f"{serialize_anthropic_conversation_raw(conversation_raw)}")
+        conv_raw = serialize_anthropic_conversation_raw(conversation_raw)
+        for message in conv_raw:
+            if message["role"] == "user":
+                print(f"{BLUE}{message}{RESET}")
+            elif message["role"] == "assistant":
+                print(f"{GREEN}{message}{RESET}")
 
     # Conversation id
     elif user_prompt == "/conversation_id":
