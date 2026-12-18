@@ -25,22 +25,6 @@ def save_conversation(agent, conversation, conversation_uuid, timestamp):
     return f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
 
 
-def save_conversation_raw(agent, conversation_raw, conversation_uuid, timestamp):
-    """Save User/Agent conversation locally"""
-    folder_path = "conversation/conversation_" + timestamp
-    Path(folder_path).mkdir(parents=True, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
-    with open(
-        f"{folder_path}/conversation_raw_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json",
-        "w",
-    ) as f:
-        json.dump(conversation_raw, f)
-    print(
-        f"Saving conversation in {folder_path}/conversation_raw_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
-    )
-    return f"{folder_path}/conversation_raw_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
-
-
 def _encode_bytes(obj):
     """Recursively replace bytes (e.g. thought_signature) with a base64 marker."""
     if isinstance(obj, bytes):
@@ -50,22 +34,6 @@ def _encode_bytes(obj):
     if isinstance(obj, list):
         return [_encode_bytes(v) for v in obj]
     return obj
-
-
-def get_anthropic_conversation_raw(conversation_raw):
-    for message in conversation_raw:
-        print(message)
-
-
-def serialize_anthropic_conversation_raw(conversation_raw):
-    out = []
-    for message in conversation_raw:
-        if type(message) is not dict:
-            message_dict = message.model_dump(mode="json")
-            out.append(message_dict)
-        else:
-            out.append(message)
-    return out
 
 
 def serialize_anthropic_conversation(conversation):

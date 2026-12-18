@@ -533,7 +533,6 @@ if __name__ == "__main__":
                 ACTIVE_CONVERSATION = do_commands(
                     user_prompt,
                     conversation,
-                    conversation_raw,
                     conversation_uuid,
                     react,
                     provider,

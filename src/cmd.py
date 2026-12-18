@@ -2,17 +2,14 @@ from conversation import save_conversation
 from conversation import serialize_google_conversation
 from conversation import serialize_openai_conversation
 from conversation import serialize_anthropic_conversation
-from conversation import get_anthropic_conversation_raw
-from conversation import serialize_anthropic_conversation_raw
 from config import get_commands, CMD
 from config import get_tools_name
 from config import get_skills_name
 from datetime import datetime
 from system_prompt import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
-from config import BLUE, GREEN, RESET
 
 
-def do_quit(conversation, conversation_raw, conversation_uuid, react, provider, agent):
+def do_quit(conversation, conversation_uuid, react, provider, agent):
 
     # saving conversation locally
     if react is None or (
@@ -22,11 +19,6 @@ def do_quit(conversation, conversation_raw, conversation_uuid, react, provider, 
 
         print("Entering do quit - Before saving conversation")
         serialized_conversation = serialize_anthropic_conversation(conversation)
-
-        serialized_conversation = serialize_anthropic_conversation(conversation)
-        print("New serialization ")
-        for message in serialized_conversation:
-            print(message)
         timestamp = datetime.now().strftime("%Y-%m-%d")
         save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
 
@@ -65,7 +57,6 @@ def do_mcp(provider, mcp, mcp_managers):
 def do_commands(
     user_prompt,
     conversation,
-    conversation_raw,
     conversation_uuid,
     react,
     provider,
@@ -79,9 +70,7 @@ def do_commands(
 
     if user_prompt == "/exit" or user_prompt == "/quit" or user_prompt == "/q":
 
-        do_quit(
-            conversation, conversation_raw, conversation_uuid, react, provider, agent
-        )
+        do_quit(conversation, conversation_uuid, react, provider, agent)
         # Conversation Loop exit condition
         return False
 
@@ -96,19 +85,6 @@ def do_commands(
     # Conversation
     elif user_prompt == "/conversation":
         print(f"{conversation}")
-
-    # Conversation raw
-    elif user_prompt == "/conversation_raw":
-        print(f"{get_anthropic_conversation_raw(conversation_raw)}")
-
-    # Conversation raw
-    elif user_prompt == "/conversation_raw_dict":
-        conv_raw = serialize_anthropic_conversation_raw(conversation_raw)
-        for message in conv_raw:
-            if message["role"] == "user":
-                print(f"{BLUE}{message}{RESET}")
-            elif message["role"] == "assistant":
-                print(f"{GREEN}{message}{RESET}")
 
     # Conversation id
     elif user_prompt == "/conversation_id":
