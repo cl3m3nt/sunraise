@@ -25,8 +25,8 @@ class AnthropicProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
-        print(f"{BLUE}input conversation{RESET}")
-        print(conversation)
+        # print(f"{BLUE}input conversation{RESET}")
+        # print(conversation)
 
         # initial response
         response = self.client.messages.create(
@@ -45,8 +45,8 @@ class AnthropicProvider(LLMProvider):
             "content": response.content,
         }
 
-        print(f"{BLUE}initial response json prepared{RESET}")
-        print(prepared_json_initial_response)
+        # print(f"{BLUE}initial response json prepared{RESET}")
+        # print(prepared_json_initial_response)
 
         self.last_context_metadata = get_anthropic_usage_metadata(response)
 
@@ -141,13 +141,12 @@ class AnthropicProvider(LLMProvider):
             # initial response + prepared_tool_result
             prepared_input_with_tools.append(prepared_tool_result)
 
-            print(f"{BLUE}prepared input tools results{RESET}")
-            print(prepared_input_with_tools)
+            # print(f"{BLUE}prepared input tools results{RESET}")
+            # print(prepared_input_with_tools)
 
             # conversation + prepared input with tools
-            print(f"{BLUE}conversation + prepared input with tools{RESET}")
-
-            print(conversation + prepared_input_with_tools)
+            # print(f"{BLUE}conversation + prepared input with tools{RESET}")
+            # print(conversation + prepared_input_with_tools)
 
             # final response
             response_with_tool = self.client.messages.create(
@@ -158,8 +157,8 @@ class AnthropicProvider(LLMProvider):
                 tools=tools,
             )
 
-            print(f"{BLUE}response with tools{RESET}")
-            print(response_with_tool)
+            # print(f"{BLUE}response with tools{RESET}")
+            # print(response_with_tool)
 
             self.last_context_metadata = get_anthropic_usage_metadata(response)
 
@@ -210,14 +209,6 @@ class AnthropicProvider(LLMProvider):
                 tools=tools,
             )
 
-            prepared_json_initial_response = {
-                "role": "assistant",
-                "content": response.content,
-            }
-
-            print(f"{BLUE}initial response json prepared{RESET}")
-            print(prepared_json_initial_response)
-
             self.last_context_metadata = get_anthropic_usage_metadata(response)
 
             # Defining model turn
@@ -235,6 +226,7 @@ class AnthropicProvider(LLMProvider):
 
             # Exiting ReAct loop
             if not tool_calls:
+                # self.debug_conversation(conversation)
                 return thought, response, conversation
 
             # Preparing input with tool calls
@@ -325,13 +317,16 @@ class AnthropicProvider(LLMProvider):
 
                 conversation.append(prepared_tool_result)
 
-                for message in conversation:
-                    if message["role"] == "user":
-                        print(f"{BLUE}{message}{RESET}")
-                    elif message["role"] == "assistant":
-                        print(f"{GREEN}{message}{RESET}")
+            # self.debug_conversation(conversation)
 
         budget_content = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize."
         budget_message = {"role": "user", "content": budget_content}
         conversation.append(budget_message)
         return budget_content
+
+    def debug_conversation(self, conversation):
+        for message in conversation:
+            if message["role"] == "user":
+                print(f"{BLUE}{message}{RESET}")
+            elif message["role"] == "assistant":
+                print(f"{GREEN}{message}{RESET}")

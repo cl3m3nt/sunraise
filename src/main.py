@@ -831,23 +831,12 @@ if __name__ == "__main__":
                     # appending agent_message to full conversation
                     if provider != "google":
                         if react is None:
-                            print("I am here in none react")
                             if agent_prepared_tools_result is not None:
                                 conversation.append(json_initial_response)
                                 conversation.append(agent_prepared_tools_result)
 
-                                # conversation_raw.append(json_initial_response)
-                                # conversation_raw.append(agent_prepared_tools_result)
-
                         elif react:
-                            print("I am here in react")
                             conversation.append(agent_message)
-                            conversation_raw.append(agent_response)
-                            print(conversation)
-
-                        conversation.append(
-                            agent_message
-                        )  # response with or without tools
 
                     conversation_index = conversation_index + 1
 
