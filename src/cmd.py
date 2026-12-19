@@ -5,6 +5,7 @@ from conversation import serialize_anthropic_conversation
 from config import get_commands, CMD
 from config import get_tools_name
 from config import get_skills_name
+from datetime import datetime
 from system_prompt import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
 
 
@@ -14,10 +15,18 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
     if react is None or (
         provider != "google" and provider != "openai" and provider != "anthropic"
     ):
-        save_conversation(agent, conversation, conversation_uuid)
-    elif provider == "anthropic":
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+
+        print("Entering do quit - Before saving conversation")
         serialized_conversation = serialize_anthropic_conversation(conversation)
-        save_conversation(agent, serialized_conversation, conversation_uuid)
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+        save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
+
+    elif provider == "anthropic":  # when react is set
+        serialized_conversation = serialize_anthropic_conversation(conversation)
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+        save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
+
     elif provider == "google":
         serialized_conversation = serialize_google_conversation(conversation)
         save_conversation(agent, serialized_conversation, conversation_uuid)
@@ -52,11 +61,11 @@ def do_commands(
     react,
     provider,
     agent,
-    mcp,
-    mcp_managers,
     provider_model,
     skills,
     tools_name,
+    mcp,
+    mcp_managers: list = None,
 ):
 
     if user_prompt == "/exit" or user_prompt == "/quit" or user_prompt == "/q":
@@ -73,16 +82,20 @@ def do_commands(
     elif user_prompt == "/cmd":
         get_commands(CMD)
 
-    # Conversation id
+    # Conversation
     elif user_prompt == "/conversation":
+        print(f"{conversation}")
+
+    # Conversation id
+    elif user_prompt == "/conversation_id":
         print(f"{conversation_uuid}")
 
     # Last Context metadata
-    elif user_prompt == "/context":
+    elif user_prompt == "/context" and provider != "dummy":
         print(f"context usage info: {agent.LLMProvider.last_context_metadata}")
 
     # MCP server information
-    elif user_prompt == "/mcp":
+    elif user_prompt == "/mcp" and mcp == "yes" and provider != "dummy":
         do_mcp(provider, mcp, mcp_managers)
 
     # Model information
@@ -90,18 +103,18 @@ def do_commands(
         print(f"{provider_model}")
 
     # Skills list
-    elif user_prompt == "/skills":
+    elif user_prompt == "/skills" and provider != "dummy":
         get_skills_name(skills)
 
     # System Prompt
-    elif user_prompt == "/system":
+    elif user_prompt == "/system" and provider != "dummy":
         if react is None:
             print(SYSTEM_INSTRUCTION)
         else:
             print(REACT_SYSTEM_INSTRUCTION)
 
     # Tools list
-    elif user_prompt == "/tools":
+    elif user_prompt == "/tools" and provider != "dummy":
         get_tools_name(tools_name)
 
     # Conversation keep going

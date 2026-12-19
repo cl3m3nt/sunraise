@@ -9,18 +9,20 @@ from anthropic.types import TextBlock, ToolUseBlock
 _BYTES_KEY = "__bytes__"
 
 
-def save_conversation(agent, conversation, conversation_uuid):
+def save_conversation(agent, conversation, conversation_uuid, timestamp):
     """Save User/Agent conversation locally"""
-    print("Saving conversation")
-    folder_path = "conversation/conversation_" + datetime.now().strftime("%Y-%m-%d")
+    folder_path = "conversation/conversation_" + timestamp
     Path(folder_path).mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
     with open(
         f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json",
         "w",
     ) as f:
-        json.dump(conversation, f)
-    return f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}.json"
+        json.dump(conversation, f, ensure_ascii=False)
+    print(
+        f"Saving conversation in {folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
+    )
+    return f"{folder_path}/conversation_{agent.LLMProvider.name}_{timestamp}_{conversation_uuid}.json"
 
 
 def _encode_bytes(obj):
@@ -37,17 +39,18 @@ def _encode_bytes(obj):
 def serialize_anthropic_conversation(conversation):
     """Helper to serialize TextBlock and ToolBlock from anthropic conversation"""
     out = []
-    for c in conversation:
-        new_blocks = []
-        for block in c["content"]:
-            if type(block) in [TextBlock, ToolUseBlock]:
-                block = block.to_json()
-                new_blocks.append(block)
-            else:
-                new_blocks.append(block)
-        if new_blocks != c["content"]:
-            c = {**c, "content": new_blocks}
-        out.append(c)
+    for message in conversation:
+        if message["role"] == "user":  # apply for user prompt or tool_result type
+            out.append(message)
+        elif message["role"] == "assistant":
+            new_blocks = []
+            if type(message["content"]) is not str:  # otherwise appending directly
+                for block in message["content"]:
+                    if type(block) in [TextBlock, ToolUseBlock]:
+                        block = block.model_dump(mode="json", exclude_none=True)
+                        new_blocks.append(block)
+                message = {**message, "content": new_blocks}
+            out.append(message)  # appending message directly or after reprocessing
     return out
 
 

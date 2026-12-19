@@ -480,6 +480,8 @@ if __name__ == "__main__":
 
         conversation = []
 
+        conversation_raw = []
+
         conversation_index = 0
 
         # System Instruction initial configuration for Mistral and OpenLLM
@@ -518,11 +520,13 @@ if __name__ == "__main__":
             elif provider == "openai":
                 user_message = {"role": "user", "content": user_prompt}
 
-            # For all provider
+            # For all providers
             # store current user - agent messages
             current_messages.append(user_message)
             # store all user - agent messages into full conversation
             conversation.append(user_message)
+            # store all user - agent messages into full conversation in raw format
+            # conversation_raw.append(user_message)
 
             # Execute user prompt against available cli commands
             if user_prompt.startswith("/"):
@@ -533,11 +537,11 @@ if __name__ == "__main__":
                     react,
                     provider,
                     a,
-                    mcp,
-                    mcp_managers,
                     provider_model,
-                    skills,
-                    tools_name,
+                    skills if provider != "dummy" else None,
+                    tools_name if provider != "dummy" else None,
+                    mcp,
+                    mcp_managers if mcp == "yes" else None,
                 )
                 continue
 
@@ -562,9 +566,19 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a(conversation, mcp_managers)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, mcp_managers)
                                 else:
-                                    agent_response = a(conversation, None)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -577,19 +591,19 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a.react_call(
-                                        conversation, mcp_managers, react
+                                    agent_response_txt, agent_response, conversation = (
+                                        a.react_call(conversation, mcp_managers, react)
                                     )
                                 else:
-                                    agent_response = a.react_call(
-                                        conversation, None, react
+                                    agent_response_txt, agent_response, conversation = (
+                                        a.react_call(conversation, None, react)
                                     )
 
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
                             "role": "assistant",
-                            "content": agent_response,
+                            "content": agent_response_txt,
                         }
 
                     # ---------------------------------------------------------------------------
@@ -805,7 +819,7 @@ if __name__ == "__main__":
                     # AGENT RESPONSE PRINT
                     # ---------------------------------------------------------------------------
 
-                    print(f"[agent]:{agent_response}")
+                    print(f"[agent]:{agent_response_txt}")
 
                     # appending agent_message to user-agent one turn messages
                     current_messages.append(agent_message)
@@ -815,11 +829,15 @@ if __name__ == "__main__":
                     # ---------------------------------------------------------------------------
 
                     # appending agent_message to full conversation
-                    if provider != "google" or react is None:
-                        conversation.append(agent_message)
+                    if provider != "google":
+                        if react is None:
+                            if agent_prepared_tools_result is not None:
+                                conversation.append(json_initial_response)
+                                conversation.append(agent_prepared_tools_result)
 
-                    # print("---- current conversation ----")
-                    # print(conversation)
+                        elif react:
+                            conversation.append(agent_message)
+
                     conversation_index = conversation_index + 1
 
                 # ---------------------------------------------------------------------------
@@ -862,6 +880,7 @@ if __name__ == "__main__":
                     print("Bye!")
 
                 else:
+                    print("ici")
                     agent_response = a(user_prompt)
                     print(f"[agent]:{agent_response}")
 

@@ -3,7 +3,7 @@ from llm import LLMProvider
 import json
 import logging
 from config import TOOL_SWITCH
-from config import BLUE, RESET
+from config import BLUE, GREEN, RESET
 from context import get_anthropic_usage_metadata
 
 logger = logging.getLogger(__name__)
@@ -25,6 +25,9 @@ class AnthropicProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
+        # print(f"{BLUE}input conversation{RESET}")
+        # print(conversation)
+
         # initial response
         response = self.client.messages.create(
             model=self.model,
@@ -36,6 +39,14 @@ class AnthropicProvider(LLMProvider):
             messages=conversation,
             tools=tools,
         )
+
+        prepared_json_initial_response = {
+            "role": "assistant",
+            "content": response.content,
+        }
+
+        # print(f"{BLUE}initial response json prepared{RESET}")
+        # print(prepared_json_initial_response)
 
         self.last_context_metadata = get_anthropic_usage_metadata(response)
 
@@ -130,6 +141,13 @@ class AnthropicProvider(LLMProvider):
             # initial response + prepared_tool_result
             prepared_input_with_tools.append(prepared_tool_result)
 
+            # print(f"{BLUE}prepared input tools results{RESET}")
+            # print(prepared_input_with_tools)
+
+            # conversation + prepared input with tools
+            # print(f"{BLUE}conversation + prepared input with tools{RESET}")
+            # print(conversation + prepared_input_with_tools)
+
             # final response
             response_with_tool = self.client.messages.create(
                 model=self.model,
@@ -139,13 +157,26 @@ class AnthropicProvider(LLMProvider):
                 tools=tools,
             )
 
+            # print(f"{BLUE}response with tools{RESET}")
+            # print(response_with_tool)
+
             self.last_context_metadata = get_anthropic_usage_metadata(response)
 
-            return response_with_tool.content[0].text
+            return (
+                response_with_tool.content[0].text,
+                response_with_tool,
+                prepared_json_initial_response,
+                prepared_tool_result,
+            )
 
         else:
 
-            return response.content[0].text
+            return (
+                response.content[0].text,
+                response,
+                prepared_json_initial_response,
+                None,
+            )
 
     def extract_text(self, model_turn) -> str:
         """Extract text content from an Anthropic message."""
@@ -182,8 +213,7 @@ class AnthropicProvider(LLMProvider):
 
             # Defining model turn
             model_turn = response
-            print(f"{BLUE}--- model turn {step} ---{RESET}")
-            # print(model_turn)
+            print(f"{BLUE}--- react turn {step} ---{RESET}")
 
             # Extract Text
             thought = self.extract_text(model_turn)
@@ -196,7 +226,8 @@ class AnthropicProvider(LLMProvider):
 
             # Exiting ReAct loop
             if not tool_calls:
-                return thought
+                # self.debug_conversation(conversation)
+                return thought, response, conversation
 
             # Preparing input with tool calls
             if tool_calls:
@@ -204,30 +235,32 @@ class AnthropicProvider(LLMProvider):
 
             # Actions
             tool_results = []
-            for tc in tool_calls:
-                tool_function_args = tc.input
-                print(f"    [action {step}]: {tc.name}({tc.input})")
+            for tool_call in tool_calls:
+                tool_function_args = tool_call.input
+                print(f"    [action {step}]: {tool_call.name}({tool_call.input})")
 
-                if tc.name in TOOL_SWITCH:
-                    tool_function = TOOL_SWITCH.get(tc.name)
+                if tool_call.name in TOOL_SWITCH:
+                    tool_function = TOOL_SWITCH.get(tool_call.name)
                     try:
                         result = tool_function(**tool_function_args)
                     except Exception as exc:
-                        result = f"Error in ReAct loop while running {tc.name}: {exc}"
+                        result = (
+                            f"Error in ReAct loop while running {tool_call.name}: {exc}"
+                        )
 
                 # ------------------------------------
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for GREETINGS server
                 # ------------------------------------
 
                 elif (
-                    tc.name == "greetings" or tc.name == "farewell"
+                    tool_call.name == "greetings" or tool_call.name == "farewell"
                 ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["greetings"].execute_tool
 
-                    if tc.name == "greetings":
+                    if tool_call.name == "greetings":
                         result = tool_function("greetings", tool_function_args)
-                    elif tc.name == "farewell":
+                    elif tool_call.name == "farewell":
                         result = tool_function("farewell", tool_function_args)
 
                     print(f"{BLUE} greeting/farewell result:{result}{RESET}")
@@ -237,14 +270,14 @@ class AnthropicProvider(LLMProvider):
                 # ------------------------------------
 
                 elif (
-                    tc.name == "add" or tc.name == "multiply"
+                    tool_call.name == "add" or tool_call.name == "multiply"
                 ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["arithm"].execute_tool
 
-                    if tc.name == "add":
+                    if tool_call.name == "add":
                         result = tool_function("add", tool_function_args)
-                    elif tc.name == "multiply":
+                    elif tool_call.name == "multiply":
                         result = tool_function("multiply", tool_function_args)
 
                     print(f"{BLUE} add/multiply result:{result}{RESET}")
@@ -253,11 +286,13 @@ class AnthropicProvider(LLMProvider):
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for CALENDAR server
                 # ------------------------------------
 
-                elif (tc.name == "get_calendar_events") and mcp_managers is not None:
+                elif (
+                    tool_call.name == "get_calendar_events"
+                ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["calendar"].execute_tool
 
-                    if tc.name == "get_calendar_events":
+                    if tool_call.name == "get_calendar_events":
                         result = tool_function(
                             "get_calendar_events", tool_function_args
                         )
@@ -265,13 +300,13 @@ class AnthropicProvider(LLMProvider):
                     print(f"{BLUE} get calendar events result:{result}{RESET}")
 
                 else:
-                    result = f"Error: unknown tool '{tc.name}'"
+                    result = f"Error: unknown tool '{tool_call.name}'"
 
                 print(f"    [observation {step}]: {result}")
                 tool_results.append(
                     {
                         "type": "tool_result",
-                        "tool_use_id": tc.id,
+                        "tool_use_id": tool_call.id,
                         "content": json.dumps(result),
                     }
                 )
@@ -282,7 +317,16 @@ class AnthropicProvider(LLMProvider):
 
                 conversation.append(prepared_tool_result)
 
+            # self.debug_conversation(conversation)
+
         budget_content = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize."
         budget_message = {"role": "user", "content": budget_content}
         conversation.append(budget_message)
         return budget_content
+
+    def debug_conversation(self, conversation):
+        for message in conversation:
+            if message["role"] == "user":
+                print(f"{BLUE}{message}{RESET}")
+            elif message["role"] == "assistant":
+                print(f"{GREEN}{message}{RESET}")

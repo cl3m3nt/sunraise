@@ -26,5 +26,5 @@ class Agent:
 
     def react_call(self, message, mcp_managers, max_step):
         if mcp_managers is None:
-            return self.LLMProvider(message, None)
+            return self.LLMProvider.react_call(message, None, max_step)
         return self.LLMProvider.react_call(message, mcp_managers, max_step)
