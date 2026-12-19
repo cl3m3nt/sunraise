@@ -2,6 +2,7 @@ from conversation import save_conversation
 from conversation import serialize_google_conversation
 from conversation import serialize_openai_conversation
 from conversation import serialize_anthropic_conversation
+from conversation import serialize_mistral_conversation
 from config import get_commands, CMD
 from config import get_tools_name
 from config import get_skills_name
@@ -18,9 +19,18 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
         timestamp = datetime.now().strftime("%Y-%m-%d")
 
         print("Entering do quit - Before saving conversation")
-        serialized_conversation = serialize_anthropic_conversation(conversation)
-        timestamp = datetime.now().strftime("%Y-%m-%d")
-        save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
+        if provider == "anthropic":
+            serialized_conversation = serialize_anthropic_conversation(conversation)
+            timestamp = datetime.now().strftime("%Y-%m-%d")
+            save_conversation(
+                agent, serialized_conversation, conversation_uuid, timestamp
+            )
+        if provider == "mistral":
+            serialized_conversation = serialize_mistral_conversation(conversation)
+            timestamp = datetime.now().strftime("%Y-%m-%d")
+            save_conversation(
+                agent, serialized_conversation, conversation_uuid, timestamp
+            )
 
     elif provider == "anthropic":  # when react is set
         serialized_conversation = serialize_anthropic_conversation(conversation)

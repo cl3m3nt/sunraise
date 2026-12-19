@@ -65,6 +65,25 @@ def serialize_google_conversation(conversation):
     return out
 
 
+def serialize_mistral_conversation(conversation):
+    """Helper to serialize from mistral conversation"""
+    out = []
+    for message in conversation:
+        if message.get("tool_calls"):
+            message = {
+                **message,
+                "tool_calls": [
+                    tool_call.model_dump(mode="json")
+                    for tool_call in (message["tool_calls"])
+                ],
+            }
+            out.append(message)
+        else:
+            out.append(message)
+
+    return out
+
+
 def serialize_openai_conversation(conversation):
     """Helper to serialize ResponseFunctionToolCall from openai conversation"""
     out = []
