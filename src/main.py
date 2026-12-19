@@ -678,13 +678,18 @@ if __name__ == "__main__":
                                 if mcp == "yes":
                                     agent_response = a(conversation, mcp_managers)
                                 else:
-                                    agent_response = a(conversation, None)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
                             agent_message = {
                                 "role": "assistant",
-                                "content": agent_response,
+                                "content": agent_response_txt,
                             }
 
                         elif react:
@@ -833,7 +838,11 @@ if __name__ == "__main__":
                         if react is None:
                             if agent_prepared_tools_result is not None:
                                 conversation.append(json_initial_response)
-                                conversation.append(agent_prepared_tools_result)
+                                if provider == "anthropic":
+                                    conversation.append(agent_prepared_tools_result)
+                                elif provider == "mistral":
+                                    for result in agent_prepared_tools_result:
+                                        conversation.append(result)
 
                         elif react:
                             conversation.append(agent_message)

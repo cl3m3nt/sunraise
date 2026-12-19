@@ -30,9 +30,18 @@ class MistralProvider(LLMProvider):
             model=self.model, messages=conversation, tools=tools, stream=False
         )
 
-        self.last_context_metadata = get_mistral_usage_metadata(response)
-
         message = response.choices[0].message
+
+        prepared_json_initial_response = {
+            "role": "assistant",
+            "content": message.content,
+            "tool_calls": message.tool_calls,
+        }
+
+        print(f"{BLUE}initial response json prepared{RESET}")
+        print(prepared_json_initial_response)
+
+        self.last_context_metadata = get_mistral_usage_metadata(response)
 
         if getattr(message, "tool_calls", None):
             tool_calls = [
@@ -43,11 +52,8 @@ class MistralProvider(LLMProvider):
 
             if tool_calls:
 
-                # tool_result definition
-                tool_results = []
-
                 # the assistant_tool_message is required in the conversation by Mistral API
-                assistant_tool_message = {
+                prepared_input_with_tools = {
                     "role": "assistant",
                     "content": message.content,
                     "tool_calls": [
@@ -64,7 +70,13 @@ class MistralProvider(LLMProvider):
                     ],
                 }
                 # adding assistant_tool_message to tool_results
-                tool_results.append(assistant_tool_message)
+                # tool_results.append(assistant_tool_message)
+                tool_results = []
+
+                print("created tool result []")
+
+                temp = []
+                temp.append(prepared_input_with_tools)
 
                 for tool_call in tool_calls:
 
@@ -151,23 +163,49 @@ class MistralProvider(LLMProvider):
                         "tool_call_id": tool_call.id,
                     }
 
+                    print("here !!")
+
                     # adding function message to tool_results
                     tool_results.append(function_message)
+
+                    print("there !!")
+                    temp.append(function_message)
+
+                print(f"{BLUE}conversation{RESET}")
+                print(conversation)
+                print(f"{BLUE}prepared input with tools{RESET}")
+                print(prepared_input_with_tools)
+                print(f"{BLUE}tool_results{RESET}")
+                print(tool_results)
+                print(f"{BLUE}temp{RESET}")
+                print(temp)
+                print(f"{BLUE}conversation+temp{RESET}")
+                print(conversation + temp)
 
                 # final response
                 response_with_tool = self.client.chat.complete(
                     model=self.model,
-                    messages=conversation + tool_results,
+                    messages=conversation + temp,
                     tools=tools,
                     stream=False,
                 )
 
                 self.last_context_metadata = get_mistral_usage_metadata(response)
 
-                return response_with_tool.choices[0].message.content
+                return (
+                    response_with_tool.choices[0].message.content,
+                    response_with_tool,
+                    prepared_json_initial_response,
+                    tool_results,
+                )
 
         else:
-            return response.choices[0].message.content
+            return (
+                response.choices[0].message.content,
+                response,
+                prepared_json_initial_response,
+                None,
+            )
 
     def extract_text(self, model_turn) -> str:
         """Extract text content from a Mistral message."""
