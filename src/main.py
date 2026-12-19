@@ -676,7 +676,12 @@ if __name__ == "__main__":
                             ):
 
                                 if mcp == "yes":
-                                    agent_response = a(conversation, mcp_managers)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, mcp_managers)
                                 else:
                                     (
                                         agent_response_txt,
