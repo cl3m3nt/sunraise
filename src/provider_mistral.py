@@ -167,7 +167,7 @@ class MistralProvider(LLMProvider):
                     # print("there !!")
                     tool_calls_and_results.append(function_message)
 
-                self.debug_conversation(conversation)
+                # self.debug_conversation(conversation)
 
                 # final response
                 response_with_tool = self.client.chat.complete(
@@ -177,7 +177,7 @@ class MistralProvider(LLMProvider):
                     stream=False,
                 )
 
-                self.debug_conversation(conversation + tool_calls_and_results)
+                # self.debug_conversation(conversation + tool_calls_and_results)
 
                 self.last_context_metadata = get_mistral_usage_metadata(response)
 
@@ -232,7 +232,7 @@ class MistralProvider(LLMProvider):
         for step in range(1, max_steps + 1):
             print(f"{BLUE}--- model turn {step} ---{RESET}")
 
-            self.debug_conversation(conversation)
+            # self.debug_conversation(conversation)
 
             # Initial response from model
             response = self.client.chat.complete(
