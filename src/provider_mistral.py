@@ -170,16 +170,7 @@ class MistralProvider(LLMProvider):
                     # print("there !!")
                     tool_calls_and_results.append(function_message)
 
-                # print(f"{BLUE}conversation{RESET}")
-                # print(conversation)
-                # print(f"{BLUE}prepared input with tools{RESET}")
-                # print(prepared_input_with_tools)
-                # print(f"{BLUE}tool_results{RESET}")
-                # print(tool_results)
-                # print(f"{BLUE}temp{RESET}")
-                # print(tool_calls_and_results)
-                # print(f"{BLUE}conversation+temp{RESET}")
-                # print(conversation + tool_calls_and_results)
+                # self.debug_non_react(conversation,prepared_input_with_tools,tool_results,tool_calls_and_results)
 
                 # final response
                 response_with_tool = self.client.chat.complete(
@@ -349,3 +340,21 @@ class MistralProvider(LLMProvider):
         budget_message = {"role": "assistant", "content": budget_content}
         conversation.append(budget_message)
         return budget_content
+
+    def debug_non_react(
+        self,
+        conversation,
+        prepared_input_with_tools,
+        tool_results,
+        tool_calls_and_results,
+    ):
+        print(f"{BLUE}conversation{RESET}")
+        print(conversation)
+        print(f"{BLUE}prepared input with tools{RESET}")
+        print(prepared_input_with_tools)
+        print(f"{BLUE}tool_results{RESET}")
+        print(tool_results)
+        print(f"{BLUE}temp{RESET}")
+        print(tool_calls_and_results)
+        print(f"{BLUE}conversation+temp{RESET}")
+        print(conversation + tool_calls_and_results)
