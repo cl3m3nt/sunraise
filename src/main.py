@@ -38,7 +38,7 @@ from config import build_openai_system_prompt
 from config import build_openllm_system_prompt
 from config import build_mistral_system_prompt
 from config import build_system_with_mcp
-from config import YELLOW, GREEN, RESET
+from config import YELLOW, GREEN, BLUE, RESET
 
 from cmd import do_commands
 
@@ -89,6 +89,17 @@ def parse_args(argv: list | None = None) -> argparse.Namespace:
     )
 
     return parser.parse_args(argv)
+
+
+def debug_conversation(conversation):
+    print("conversation from MAIN")
+    for message in conversation:
+        if message["role"] == "user":
+            print(f"{BLUE}{message}{RESET}")
+        elif message["role"] == "tool":
+            print(f"{GREEN}{message}{RESET}")
+        elif message["role"] == "assistant":
+            print(f"{GREEN}{message}{RESET}")
 
 
 # ---------------------------------------------------------------------------
@@ -567,17 +578,17 @@ if __name__ == "__main__":
                             ):
                                 if mcp == "yes":
                                     (
-                                        agent_response_txt,
-                                        agent_response,
-                                        json_initial_response,
-                                        agent_prepared_tools_result,
+                                        agent_response_txt,  # response_with_tool.choices[0].message.content
+                                        agent_response,  # response_with_tool
+                                        json_initial_response,  # or prepared_input_with_tools
+                                        agent_prepared_tools_result,  # tool_results
                                     ) = a(conversation, mcp_managers)
                                 else:
                                     (
-                                        agent_response_txt,
-                                        agent_response,
-                                        json_initial_response,
-                                        agent_prepared_tools_result,
+                                        agent_response_txt,  # response_with_tool.choices[0].message.content
+                                        agent_response,  # response_with_tool
+                                        json_initial_response,  # or prepared_input_with_tools
+                                        agent_prepared_tools_result,  # tool_results
                                     ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
@@ -676,15 +687,25 @@ if __name__ == "__main__":
                             ):
 
                                 if mcp == "yes":
-                                    agent_response = a(conversation, mcp_managers)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, mcp_managers)
                                 else:
-                                    agent_response = a(conversation, None)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
                             agent_message = {
                                 "role": "assistant",
-                                "content": agent_response,
+                                "content": agent_response_txt,
                             }
 
                         elif react:
@@ -697,19 +718,23 @@ if __name__ == "__main__":
                             ):
 
                                 if mcp == "yes":
-                                    agent_response = a.react_call(
-                                        conversation, mcp_managers, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, mcp_managers, react)
                                 else:
-                                    agent_response = a.react_call(
-                                        conversation, None, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, None, react)
 
                             console.print("[green]✓ Agent response received![/green]")
 
                             agent_message = {
                                 "role": "assistant",
-                                "content": agent_response,
+                                "content": agent_response_txt,
                             }
 
                     # ---------------------------------------------------------------------------
@@ -833,7 +858,18 @@ if __name__ == "__main__":
                         if react is None:
                             if agent_prepared_tools_result is not None:
                                 conversation.append(json_initial_response)
-                                conversation.append(agent_prepared_tools_result)
+
+                                if provider == "anthropic":
+                                    conversation.append(agent_prepared_tools_result)
+
+                                elif provider == "mistral":
+                                    # conversation.append(agent_prepared_tools_result)
+                                    # iterating over tool_results to append to conversation
+                                    for result in agent_prepared_tools_result:
+                                        conversation.append(result)
+                            conversation.append(agent_message)
+
+                            # debug_conversation(conversation)
 
                         elif react:
                             conversation.append(agent_message)

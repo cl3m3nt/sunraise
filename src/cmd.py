@@ -5,6 +5,7 @@ from conversation import serialize_anthropic_conversation
 from config import get_commands, CMD
 from config import get_tools_name
 from config import get_skills_name
+from config import BLUE, GREEN, RESET
 from datetime import datetime
 from system_prompt import SYSTEM_INSTRUCTION, REACT_SYSTEM_INSTRUCTION
 
@@ -18,9 +19,16 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
         timestamp = datetime.now().strftime("%Y-%m-%d")
 
         print("Entering do quit - Before saving conversation")
-        serialized_conversation = serialize_anthropic_conversation(conversation)
-        timestamp = datetime.now().strftime("%Y-%m-%d")
-        save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
+        if provider == "anthropic":
+            serialized_conversation = serialize_anthropic_conversation(conversation)
+            timestamp = datetime.now().strftime("%Y-%m-%d")
+            save_conversation(
+                agent, serialized_conversation, conversation_uuid, timestamp
+            )
+        if provider == "mistral":
+            # serialized_conversation = serialize_mistral_conversation(conversation)
+            timestamp = datetime.now().strftime("%Y-%m-%d")
+            save_conversation(agent, conversation, conversation_uuid, timestamp)
 
     elif provider == "anthropic":  # when react is set
         serialized_conversation = serialize_anthropic_conversation(conversation)
@@ -84,7 +92,13 @@ def do_commands(
 
     # Conversation
     elif user_prompt == "/conversation":
-        print(f"{conversation}")
+        for message in conversation:
+            if message["role"] == "user":
+                print(f"{BLUE}{message}{RESET}")
+            elif message["role"] == "tool":
+                print(f"{GREEN}{message}{RESET}")
+            elif message["role"] == "assistant":
+                print(f"{GREEN}{message}{RESET}")
 
     # Conversation id
     elif user_prompt == "/conversation_id":
