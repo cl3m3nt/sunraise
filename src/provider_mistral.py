@@ -73,10 +73,10 @@ class MistralProvider(LLMProvider):
                 # tool_results.append(assistant_tool_message)
                 tool_results = []
 
-                print("created tool result []")
+                # print("created tool result []")
 
-                temp = []
-                temp.append(prepared_input_with_tools)
+                tool_calls_and_results = []
+                tool_calls_and_results.append(prepared_input_with_tools)
 
                 for tool_call in tool_calls:
 
@@ -163,29 +163,28 @@ class MistralProvider(LLMProvider):
                         "tool_call_id": tool_call.id,
                     }
 
-                    print("here !!")
-
+                    # print("here !!")
                     # adding function message to tool_results
                     tool_results.append(function_message)
 
-                    print("there !!")
-                    temp.append(function_message)
+                    # print("there !!")
+                    tool_calls_and_results.append(function_message)
 
-                print(f"{BLUE}conversation{RESET}")
-                print(conversation)
-                print(f"{BLUE}prepared input with tools{RESET}")
-                print(prepared_input_with_tools)
-                print(f"{BLUE}tool_results{RESET}")
-                print(tool_results)
-                print(f"{BLUE}temp{RESET}")
-                print(temp)
-                print(f"{BLUE}conversation+temp{RESET}")
-                print(conversation + temp)
+                # print(f"{BLUE}conversation{RESET}")
+                # print(conversation)
+                # print(f"{BLUE}prepared input with tools{RESET}")
+                # print(prepared_input_with_tools)
+                # print(f"{BLUE}tool_results{RESET}")
+                # print(tool_results)
+                # print(f"{BLUE}temp{RESET}")
+                # print(tool_calls_and_results)
+                # print(f"{BLUE}conversation+temp{RESET}")
+                # print(conversation + tool_calls_and_results)
 
                 # final response
                 response_with_tool = self.client.chat.complete(
                     model=self.model,
-                    messages=conversation + temp,
+                    messages=conversation + tool_calls_and_results,
                     tools=tools,
                     stream=False,
                 )

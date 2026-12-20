@@ -846,6 +846,7 @@ if __name__ == "__main__":
                                 if provider == "anthropic":
                                     conversation.append(agent_prepared_tools_result)
                                 elif provider == "mistral":
+                                    # iterating over tool_results to append to conversation
                                     for result in agent_prepared_tools_result:
                                         conversation.append(result)
 
