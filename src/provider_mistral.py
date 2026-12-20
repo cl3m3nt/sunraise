@@ -3,7 +3,7 @@ from llm import LLMProvider
 import json
 import logging
 from config import TOOL_SWITCH
-from config import BLUE, RESET
+from config import BLUE, GREEN, RESET
 from context import get_mistral_usage_metadata
 
 logger = logging.getLogger(__name__)
@@ -25,6 +25,8 @@ class MistralProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
+        # self.debug_conversation(conversation)
+
         # initial response
         response = self.client.chat.complete(
             model=self.model, messages=conversation, tools=tools, stream=False
@@ -32,14 +34,12 @@ class MistralProvider(LLMProvider):
 
         message = response.choices[0].message
 
+        # required when no tool used
         prepared_json_initial_response = {
             "role": "assistant",
             "content": message.content,
             "tool_calls": message.tool_calls,
         }
-
-        print(f"{BLUE}initial response json prepared{RESET}")
-        print(prepared_json_initial_response)
 
         self.last_context_metadata = get_mistral_usage_metadata(response)
 
@@ -70,10 +70,7 @@ class MistralProvider(LLMProvider):
                     ],
                 }
                 # adding assistant_tool_message to tool_results
-                # tool_results.append(assistant_tool_message)
                 tool_results = []
-
-                # print("created tool result []")
 
                 tool_calls_and_results = []
                 tool_calls_and_results.append(prepared_input_with_tools)
@@ -170,7 +167,7 @@ class MistralProvider(LLMProvider):
                     # print("there !!")
                     tool_calls_and_results.append(function_message)
 
-                # self.debug_non_react(conversation,prepared_input_with_tools,tool_results,tool_calls_and_results)
+                self.debug_conversation(conversation)
 
                 # final response
                 response_with_tool = self.client.chat.complete(
@@ -180,21 +177,23 @@ class MistralProvider(LLMProvider):
                     stream=False,
                 )
 
+                self.debug_conversation(conversation + tool_calls_and_results)
+
                 self.last_context_metadata = get_mistral_usage_metadata(response)
 
                 return (
-                    response_with_tool.choices[0].message.content,
-                    response_with_tool,
-                    prepared_json_initial_response,
-                    tool_results,
+                    response_with_tool.choices[0].message.content,  # agent_response_txt
+                    response_with_tool,  # agent_response
+                    prepared_input_with_tools,  # json_initial_response
+                    tool_results,  # agent_prepared_tool_result
                 )
 
         else:
             return (
-                response.choices[0].message.content,
-                response,
-                prepared_json_initial_response,
-                None,
+                response.choices[0].message.content,  # agent_response_txt
+                response,  # agent_response
+                prepared_json_initial_response,  # json_initial_response
+                None,  # agent_prepared_tool_result
             )
 
     def extract_text(self, model_turn) -> str:
@@ -233,6 +232,8 @@ class MistralProvider(LLMProvider):
         for step in range(1, max_steps + 1):
             print(f"{BLUE}--- model turn {step} ---{RESET}")
 
+            self.debug_conversation(conversation)
+
             # Initial response from model
             response = self.client.chat.complete(
                 model=self.model, messages=conversation, tools=tools, stream=False
@@ -256,7 +257,7 @@ class MistralProvider(LLMProvider):
 
             # Case where there is no tool_call - Exiting ReAct loop
             if not model_turn.tool_calls:
-                return model_turn.content
+                return model_turn.content, response, conversation
 
             if function_calls["tool_calls"] is not None:
                 tool_calls = function_calls["tool_calls"]
@@ -358,3 +359,13 @@ class MistralProvider(LLMProvider):
         print(tool_calls_and_results)
         print(f"{BLUE}conversation+temp{RESET}")
         print(conversation + tool_calls_and_results)
+
+    def debug_conversation(self, conversation):
+        print("conversation from mistral provider")
+        for message in conversation:
+            if message["role"] == "user":
+                print(f"{BLUE}{message}{RESET}")
+            elif message["role"] == "tool":
+                print(f"{GREEN}{message}{RESET}")
+            elif message["role"] == "assistant":
+                print(f"{GREEN}{message}{RESET}")

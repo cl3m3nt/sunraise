@@ -69,6 +69,7 @@ def serialize_mistral_conversation(conversation):
     """Helper to serialize from mistral conversation"""
     out = []
     for message in conversation:
+        print(message)
         if message.get("tool_calls"):
             message = {
                 **message,
