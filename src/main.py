@@ -754,9 +754,19 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a(conversation, mcp_managers)
+                                    (
+                                        agent_response_txt,  # response_with_tool.choices[0].message.content
+                                        agent_response,  # response_with_tool
+                                        json_initial_response,  # or prepared_input_with_tools
+                                        agent_prepared_tools_result,  # tool_results
+                                    ) = a(conversation, mcp_managers)
                                 else:
-                                    agent_response = a(conversation, None)
+                                    (
+                                        agent_response_txt,  # response_with_tool.choices[0].message.content
+                                        agent_response,  # response_with_tool
+                                        json_initial_response,  # or prepared_input_with_tools
+                                        agent_prepared_tools_result,  # tool_results
+                                    ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -769,19 +779,23 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a.react_call(
-                                        conversation, mcp_managers, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, mcp_managers, react)
                                 else:
-                                    agent_response = a.react_call(
-                                        conversation, None, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, None, react)
 
                             console.print("[green]✓ Agent response received![/green]")
 
                         agent_message = {
                             "role": "assistant",
-                            "content": agent_response,
+                            "content": agent_response_txt,
                         }
 
                     # ---------------------------------------------------------------------------
@@ -856,7 +870,11 @@ if __name__ == "__main__":
                     # appending agent_message to full conversation
                     if provider != "google":
                         if react is None:
-                            if agent_prepared_tools_result is not None:
+                            if (
+                                agent_prepared_tools_result is not None
+                                and provider != "openai"
+                            ):
+                                # add for every provider tool call
                                 conversation.append(json_initial_response)
 
                                 if provider == "anthropic":
@@ -867,6 +885,16 @@ if __name__ == "__main__":
                                     # iterating over tool_results to append to conversation
                                     for result in agent_prepared_tools_result:
                                         conversation.append(result)
+
+                            elif (
+                                agent_prepared_tools_result is not None
+                                and provider == "openai"
+                            ):
+                                for tool_call in json_initial_response:
+                                    conversation.append(tool_call)
+                                for result in agent_prepared_tools_result:
+                                    conversation.append(result)
+
                             conversation.append(agent_message)
 
                             # debug_conversation(conversation)

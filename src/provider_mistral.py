@@ -25,7 +25,7 @@ class MistralProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
-        # self.debug_conversation(conversation)
+        self.debug_conversation(conversation)
 
         # initial response
         response = self.client.chat.complete(
@@ -160,11 +160,9 @@ class MistralProvider(LLMProvider):
                         "tool_call_id": tool_call.id,
                     }
 
-                    # print("here !!")
                     # adding function message to tool_results
                     tool_results.append(function_message)
 
-                    # print("there !!")
                     tool_calls_and_results.append(function_message)
 
                 # self.debug_conversation(conversation)

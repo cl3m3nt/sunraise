@@ -25,6 +25,8 @@ class AnthropicProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
+        self.debug_conversation(conversation)
+
         # print(f"{BLUE}input conversation{RESET}")
         # print(conversation)
 
@@ -40,6 +42,7 @@ class AnthropicProvider(LLMProvider):
             tools=tools,
         )
 
+        # works with both text pure text or list of block
         prepared_json_initial_response = {
             "role": "assistant",
             "content": response.content,
@@ -194,6 +197,8 @@ class AnthropicProvider(LLMProvider):
 
         # defining tool from self.args
         tools = list(self.args)
+
+        self.debug_conversation(conversation)
 
         for step in range(1, max_steps + 1):
 
