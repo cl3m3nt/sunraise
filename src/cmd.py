@@ -30,6 +30,11 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
             timestamp = datetime.now().strftime("%Y-%m-%d")
             save_conversation(agent, conversation, conversation_uuid, timestamp)
 
+        elif provider == "openai":
+            print("Iam here in openai saving conversation")
+            timestamp = datetime.now().strftime("%Y-%m-%d")
+            save_conversation(agent, conversation, conversation_uuid, timestamp)
+
     elif provider == "anthropic":  # when react is set
         serialized_conversation = serialize_anthropic_conversation(conversation)
         timestamp = datetime.now().strftime("%Y-%m-%d")
@@ -41,6 +46,7 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
     elif provider == "openllm":
         serialized_conversation = serialize_google_conversation(conversation)
         save_conversation(agent, serialized_conversation, conversation_uuid)
+
     elif provider == "openai":
         serialized_conversation = serialize_openai_conversation(conversation)
         save_conversation(agent, serialized_conversation, conversation_uuid)
@@ -93,11 +99,14 @@ def do_commands(
     # Conversation
     elif user_prompt == "/conversation":
         for message in conversation:
-            if message["role"] == "user":
-                print(f"{BLUE}{message}{RESET}")
-            elif message["role"] == "tool":
-                print(f"{GREEN}{message}{RESET}")
-            elif message["role"] == "assistant":
+            if message.get("role") is not None:
+                if message["role"] == "user":
+                    print(f"{BLUE}{message}{RESET}")
+                elif message["role"] == "tool":
+                    print(f"{GREEN}{message}{RESET}")
+                elif message["role"] == "assistant":
+                    print(f"{GREEN}{message}{RESET}")
+            else:
                 print(f"{GREEN}{message}{RESET}")
 
     # Conversation id

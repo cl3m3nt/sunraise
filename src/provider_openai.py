@@ -3,7 +3,7 @@ import json
 import logging
 from llm import LLMProvider
 from config import TOOL_SWITCH
-from config import BLUE, RESET
+from config import BLUE, GREEN, RESET
 from context import get_openai_usage_metadata
 
 logger = logging.getLogger(__name__)
@@ -25,10 +25,23 @@ class OpenAIProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
+        # self.debug_conversation(conversation)
+
         # initial response
         response = self.client.responses.create(
             model=self.model, instructions=self.config, input=conversation, tools=tools
         )
+
+        texts = [
+            part.text
+            for item in response.output
+            if item.type == "message"
+            for part in item.content
+            if part.type == "output_text"
+        ]
+        text = "".join(texts)
+
+        prepared_json_initial_response = {"role": "assistant", "content": text}
 
         self.last_context_metadata = get_openai_usage_metadata(response)
 
@@ -36,15 +49,32 @@ class OpenAIProvider(LLMProvider):
         tool_calls = [item for item in response.output if item.type == "function_call"]
 
         if tool_calls:
+
+            # this is using the response api format
             input_with_tools = list(response.output)
+
+            prepared_input_with_tools = []
 
             # tool_result definition
             tool_results = []
+
+            tool_calls_and_results = []
+            tool_calls_and_results.append(input_with_tools)
 
             for tool_call in tool_calls:
                 logger.info(f"TOOL CALL:{tool_call.name} {tool_call.arguments}")
 
                 if tool_call.name in TOOL_SWITCH:
+
+                    temp = {
+                        "type": tool_call.type,
+                        "call_id": tool_call.call_id,
+                        "name": tool_call.name,
+                        "arguments": tool_call.arguments,
+                    }
+
+                    prepared_input_with_tools.append(temp)
+
                     tool_function = TOOL_SWITCH[tool_call.name]
                     logger.info(f"{BLUE}tool_function:{tool_function}{RESET}")
                     tool_function_args = json.loads(tool_call.arguments)
@@ -114,23 +144,33 @@ class OpenAIProvider(LLMProvider):
 
                 tool_results.append(tool_result)
 
-            # first response + tool_result concatenated
-            input_with_tools = input_with_tools + tool_results
+            self.debug_conversation(conversation + prepared_input_with_tools)
 
             # final response
             response_with_tool = self.client.responses.create(
                 model=self.model,
                 instructions=self.config,
-                input=conversation + input_with_tools,
+                input=conversation + prepared_input_with_tools + tool_results,
                 tools=tools,
             )
 
             self.last_context_metadata = get_openai_usage_metadata(response)
 
-            return response_with_tool.output_text
+            return (
+                response_with_tool.output_text,
+                response_with_tool,
+                prepared_input_with_tools,
+                tool_results,
+            )
 
         else:
-            return response.output_text
+
+            return (
+                response.output_text,
+                response,
+                prepared_json_initial_response,
+                None,
+            )
 
     def extract_text(self, model_turn):
         """Extract text content from an OpenAI message."""
@@ -263,3 +303,13 @@ class OpenAIProvider(LLMProvider):
         conversation.append(budget_message)
 
         return budget_content
+
+    def debug_conversation(self, conversation):
+        for message in conversation:
+            if message.get("role") is not None:
+                if message["role"] == "user":
+                    print(f"{BLUE}{message}{RESET}")
+                elif message["role"] == "assistant":
+                    print(f"{GREEN}{message}{RESET}")
+            else:
+                print(f"{GREEN}{message}{RESET}")
