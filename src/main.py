@@ -754,7 +754,12 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a(conversation, mcp_managers)
+                                    (
+                                        agent_response_txt,  # response_with_tool.choices[0].message.content
+                                        agent_response,  # response_with_tool
+                                        json_initial_response,  # or prepared_input_with_tools
+                                        agent_prepared_tools_result,  # tool_results
+                                    ) = a(conversation, mcp_managers)
                                 else:
                                     (
                                         agent_response_txt,  # response_with_tool.choices[0].message.content

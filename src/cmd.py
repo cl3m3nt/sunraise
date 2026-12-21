@@ -31,7 +31,6 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
             save_conversation(agent, conversation, conversation_uuid, timestamp)
 
         elif provider == "openai":
-            print("Iam here in openai saving conversation")
             timestamp = datetime.now().strftime("%Y-%m-%d")
             save_conversation(agent, conversation, conversation_uuid, timestamp)
 

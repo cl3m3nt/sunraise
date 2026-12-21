@@ -25,12 +25,14 @@ class OpenAIProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
-        # self.debug_conversation(conversation)
+        self.debug_conversation(conversation)
 
         # initial response
         response = self.client.responses.create(
             model=self.model, instructions=self.config, input=conversation, tools=tools
         )
+
+        print("after first response call")
 
         texts = [
             part.text
@@ -64,16 +66,16 @@ class OpenAIProvider(LLMProvider):
             for tool_call in tool_calls:
                 logger.info(f"TOOL CALL:{tool_call.name} {tool_call.arguments}")
 
+                tool_call_json = {
+                    "type": tool_call.type,
+                    "call_id": tool_call.call_id,
+                    "name": tool_call.name,
+                    "arguments": tool_call.arguments,
+                }
+
+                prepared_input_with_tools.append(tool_call_json)
+
                 if tool_call.name in TOOL_SWITCH:
-
-                    temp = {
-                        "type": tool_call.type,
-                        "call_id": tool_call.call_id,
-                        "name": tool_call.name,
-                        "arguments": tool_call.arguments,
-                    }
-
-                    prepared_input_with_tools.append(temp)
 
                     tool_function = TOOL_SWITCH[tool_call.name]
                     logger.info(f"{BLUE}tool_function:{tool_function}{RESET}")
