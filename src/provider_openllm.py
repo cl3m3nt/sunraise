@@ -365,7 +365,7 @@ class OpenLLMProvider(LLMProvider):
         return budget_content, budget_message, conversation
 
     def debug_conversation(self, conversation):
-        print("conversation from mistral provider")
+        print("conversation from openllm provider")
         for message in conversation:
             if message["role"] == "user":
                 print(f"{BLUE}{message}{RESET}")
