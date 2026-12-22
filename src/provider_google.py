@@ -22,7 +22,7 @@ class GoogleProvider(LLMProvider):
 
     def __call__(self, conversation, mcp_managers: dict | None) -> str:
 
-        self.debug_conversation(conversation)
+        # self.debug_conversation(conversation)
 
         # initial response
         response = self.client.models.generate_content(
@@ -95,6 +95,8 @@ class GoogleProvider(LLMProvider):
                         elif tool_call_function.name == "farewell":
                             result = tool_function("farewell", tool_call_function.args)
 
+                        temp.append({"name": tool_call_function.name, "result": result})
+
                         logger.info(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
                     # ------------------------------------
@@ -113,6 +115,8 @@ class GoogleProvider(LLMProvider):
                         elif tool_call_function.name == "multiply":
                             result = tool_function("multiply", tool_call_function.args)
 
+                        temp.append({"name": tool_call_function.name, "result": result})
+
                         logger.info(f"{BLUE} add/multiply result:{result}{RESET}")
 
                     # ------------------------------------
@@ -128,6 +132,7 @@ class GoogleProvider(LLMProvider):
                             result = tool_function(
                                 "get_calendar_events", tool_call_function.args
                             )
+                        temp.append({"name": tool_call_function.name, "result": result})
 
                         logger.info(
                             f"{BLUE} get calendar events result:{result}{RESET}"
@@ -151,12 +156,6 @@ class GoogleProvider(LLMProvider):
                     for tool_call_result in temp  # iterating over results
                 ],
             }
-
-            # appending tool calls and results
-            # print(prepared_input_with_tools)
-            # print(tool_results)
-            # tool_calls_and_results = prepared_input_with_tools + tool_results
-            # print(tool_calls_and_results)
 
             # final response
             response_with_tool = self.client.models.generate_content(
