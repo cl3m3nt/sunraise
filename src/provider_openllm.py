@@ -245,6 +245,8 @@ class OpenLLMProvider(LLMProvider):
         for step in range(1, max_steps + 1):
             print(f"{BLUE}--- model turn {step} ---{RESET}")
 
+            # self.debug_conversation(conversation)
+
             # Initial response from model
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -255,23 +257,23 @@ class OpenLLMProvider(LLMProvider):
 
             self.last_context_metadata = get_openllm_usage_metadata(response)
 
+            # Defining model turn
             model_turn = response.choices[0].message
+
             # The text part from model
             thought = self.extract_text(response)
 
             # Multiple or parallel function calls
             function_calls = self.extract_function_calls(response)
+            if function_calls is not None:
+                conversation.append(function_calls)
 
             if thought:
                 print(f"    [thought {step}]: {thought}")
 
             # Exiting ReAct loop
             if not function_calls:
-                return thought
-
-            # Appending function calls to conversation
-            if function_calls is not None:
-                conversation.append(function_calls)
+                return thought, response, conversation
 
             # Actions
             tool_results = []
@@ -360,7 +362,7 @@ class OpenLLMProvider(LLMProvider):
         budget_content = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize."
         budget_message = {"role": "assistant", "content": budget_content}
         conversation.append(budget_message)
-        return budget_content
+        return budget_content, budget_message, conversation
 
     def debug_conversation(self, conversation):
         print("conversation from mistral provider")

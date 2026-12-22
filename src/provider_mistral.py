@@ -25,7 +25,7 @@ class MistralProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
-        self.debug_conversation(conversation)
+        # self.debug_conversation(conversation)
 
         # initial response
         response = self.client.chat.complete(
@@ -261,31 +261,33 @@ class MistralProvider(LLMProvider):
             if function_calls["tool_calls"] is not None:
                 tool_calls = function_calls["tool_calls"]
 
-                for tc in tool_calls:
-                    args = json.loads(tc["function"]["arguments"])
-                    print(f"    [action {step}]: {tc["function"]["name"]}({args})")
-                    tool_function = TOOL_SWITCH.get(tc["function"]["name"])
+                for tool_call in tool_calls:
+                    args = json.loads(tool_call["function"]["arguments"])
+                    print(
+                        f"    [action {step}]: {tool_call["function"]["name"]}({args})"
+                    )
+                    tool_function = TOOL_SWITCH.get(tool_call["function"]["name"])
 
-                    if tc["function"]["name"] in TOOL_SWITCH:
+                    if tool_call["function"]["name"] in TOOL_SWITCH:
                         try:
                             result = tool_function(**args)
                         except Exception as exc:
-                            result = f"Error in ReAct loop while running {tc["function"]["name"]}: {exc}"
+                            result = f"Error in ReAct loop while running {tool_call["function"]["name"]}: {exc}"
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for GREETINGS server
                     # ------------------------------------
 
                     elif (
-                        tc["function"]["name"] == "greetings"
-                        or tc["function"]["name"] == "farewell"
+                        tool_call["function"]["name"] == "greetings"
+                        or tool_call["function"]["name"] == "farewell"
                     ) and mcp_managers is not None:
 
                         tool_function = mcp_managers["greetings"].execute_tool
 
-                        if tc["function"]["name"] == "greetings":
+                        if tool_call["function"]["name"] == "greetings":
                             result = tool_function("greetings", args)
-                        elif tc["function"]["name"] == "farewell":
+                        elif tool_call["function"]["name"] == "farewell":
                             result = tool_function("farewell", args)
 
                         print(f"{BLUE} greeting/farewell result:{result}{RESET}")
@@ -295,15 +297,15 @@ class MistralProvider(LLMProvider):
                     # ------------------------------------
 
                     elif (
-                        tc["function"]["name"] == "add"
-                        or tc["function"]["name"] == "multiply"
+                        tool_call["function"]["name"] == "add"
+                        or tool_call["function"]["name"] == "multiply"
                     ) and mcp_managers is not None:
 
                         tool_function = mcp_managers["arithm"].execute_tool
 
-                        if tc["function"]["name"] == "add":
+                        if tool_call["function"]["name"] == "add":
                             result = tool_function("add", args)
-                        elif tc["function"]["name"] == "multiply":
+                        elif tool_call["function"]["name"] == "multiply":
                             result = tool_function("multiply", args)
 
                         print(f"{BLUE} add/multiply result:{result}{RESET}")
@@ -313,29 +315,32 @@ class MistralProvider(LLMProvider):
                     # ------------------------------------
 
                     elif (
-                        tc["function"]["name"] == "get_calendar_events"
+                        tool_call["function"]["name"] == "get_calendar_events"
                     ) and mcp_managers is not None:
 
                         tool_function = mcp_managers["calendar"].execute_tool
 
-                        if tc["function"]["name"] == "get_calendar_events":
+                        if tool_call["function"]["name"] == "get_calendar_events":
                             result = tool_function("get_calendar_events", args)
 
                         print(f"{BLUE} get calendar events result:{result}{RESET}")
 
                     else:
-                        result = f"Error: unknown tool '{tc["function"]["name"]}'"
+                        result = (
+                            f"Error: unknown tool '{tool_call["function"]["name"]}'"
+                        )
 
                     print(f"    [observation {step}]: {result}")
 
                     prepared_observation = {
                         "role": "tool",
-                        "name": tc["function"]["name"],
+                        "name": tool_call["function"]["name"],
                         "content": json.dumps(result),
-                        "tool_call_id": tc["id"],
+                        "tool_call_id": tool_call["id"],
                     }
 
                     conversation.append(prepared_observation)
+
         budget_content = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize."
         budget_message = {"role": "assistant", "content": budget_content}
         conversation.append(budget_message)
