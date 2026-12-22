@@ -3,7 +3,7 @@ import json
 import logging
 from llm import LLMProvider
 from config import TOOL_SWITCH
-from config import BLUE, RESET
+from config import BLUE, GREEN, RESET
 from context import get_openllm_usage_metadata
 
 logger = logging.getLogger(__name__)
@@ -42,9 +42,16 @@ class OpenLLMProvider(LLMProvider):
             tools=tools,
         )
 
-        self.last_context_metadata = get_openllm_usage_metadata(response)
-
         message = response.choices[0].message
+
+        # required when no tool used
+        prepared_json_initial_response = {
+            "role": "assistant",
+            "content": message.content,
+            "tool_calls": message.tool_calls,
+        }
+
+        self.last_context_metadata = get_openllm_usage_metadata(response)
 
         # tool_calls built from item - similar to MistralAI api definition
         if getattr(message, "tool_calls", None):
@@ -55,9 +62,6 @@ class OpenLLMProvider(LLMProvider):
             ]
 
             if tool_calls:
-
-                # tool_result definition
-                tool_results = []
 
                 # the assistant_tool_message is required in the conversation by Mistral API
                 assistant_tool_message = {
@@ -77,8 +81,13 @@ class OpenLLMProvider(LLMProvider):
                         )  # iterating over tools here
                     ],
                 }
+
+                # tool_result definition
+                tool_results = []
+
                 # adding assistant_tool_message to tool_results
-                tool_results.append(assistant_tool_message)
+                tool_calls_and_results = []
+                tool_calls_and_results.append(assistant_tool_message)
 
                 for tool_call in tool_calls:
 
@@ -168,10 +177,15 @@ class OpenLLMProvider(LLMProvider):
                     # adding function message to tool_results
                     tool_results.append(function_message)
 
+                    # appending tool calls and results
+                    tool_calls_and_results.append(function_message)
+
+                    # self.debug_conversation(conversation)
+
                 # final response
                 response_with_tool = self.client.chat.completions.create(
                     model=self.model,
-                    messages=conversation + tool_results,
+                    messages=conversation + tool_calls_and_results,
                     temperature=self.temperature,
                     tools=tools,
                     stream=False,
@@ -179,10 +193,20 @@ class OpenLLMProvider(LLMProvider):
 
                 self.last_context_metadata = get_openllm_usage_metadata(response)
 
-                return response_with_tool.choices[0].message.content
+                return (
+                    response_with_tool.choices[0].message.content,  # agent_response_txt
+                    response_with_tool,  # agent_response
+                    assistant_tool_message,  # json_initial_response
+                    tool_results,  # agent_prepared_tool_result
+                )
 
         else:
-            return response.choices[0].message.content
+            return (
+                response.choices[0].message.content,  # agent_response_txt
+                response,  # agent_response
+                prepared_json_initial_response,  # json_initial_response
+                None,  # agent_prepared_tool_result
+            )
 
     def extract_text(self, model_turn) -> str:
         """Extract text content from an openai compatible message."""
@@ -337,3 +361,13 @@ class OpenLLMProvider(LLMProvider):
         budget_message = {"role": "assistant", "content": budget_content}
         conversation.append(budget_message)
         return budget_content
+
+    def debug_conversation(self, conversation):
+        print("conversation from mistral provider")
+        for message in conversation:
+            if message["role"] == "user":
+                print(f"{BLUE}{message}{RESET}")
+            elif message["role"] == "tool":
+                print(f"{GREEN}{message}{RESET}")
+            elif message["role"] == "assistant":
+                print(f"{GREEN}{message}{RESET}")

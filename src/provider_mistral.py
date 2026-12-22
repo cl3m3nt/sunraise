@@ -163,6 +163,7 @@ class MistralProvider(LLMProvider):
                     # adding function message to tool_results
                     tool_results.append(function_message)
 
+                    # appending tool calls and results
                     tool_calls_and_results.append(function_message)
 
                 # self.debug_conversation(conversation)

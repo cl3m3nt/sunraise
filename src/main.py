@@ -818,7 +818,12 @@ if __name__ == "__main__":
                                 if mcp == "yes":
                                     agent_response = a(conversation, mcp_managers)
                                 else:
-                                    agent_response = a(conversation, None)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -843,7 +848,7 @@ if __name__ == "__main__":
 
                         agent_message = {
                             "role": "assistant",
-                            "content": agent_response,
+                            "content": agent_response_txt,
                         }
 
                     # ---------------------------------------------------------------------------
@@ -886,6 +891,12 @@ if __name__ == "__main__":
                                     for result in agent_prepared_tools_result:
                                         conversation.append(result)
 
+                                elif provider == "openllm":
+                                    # conversation.append(agent_prepared_tools_result)
+                                    # iterating over tool_results to append to conversation
+                                    for result in agent_prepared_tools_result:
+                                        conversation.append(result)
+
                             elif (
                                 agent_prepared_tools_result is not None
                                 and provider == "openai"
@@ -895,11 +906,11 @@ if __name__ == "__main__":
                                 for result in agent_prepared_tools_result:
                                     conversation.append(result)
 
+                            # adding agent message for all providers
                             conversation.append(agent_message)
 
-                            # debug_conversation(conversation)
-
                         elif react:
+                            # adding agent message for all providers
                             conversation.append(agent_message)
 
                     conversation_index = conversation_index + 1
