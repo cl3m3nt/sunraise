@@ -109,9 +109,11 @@ def do_commands(
             if message.get("role") is not None:
                 if message["role"] == "user":
                     print(f"{BLUE}{message}{RESET}")
-                elif message["role"] == "tool":
-                    print(f"{GREEN}{message}{RESET}")
                 elif message["role"] == "assistant":
+                    print(f"{GREEN}{message}{RESET}")
+                elif message["role"] == "tool":  # for mistral/openllm
+                    print(f"{GREEN}{message}{RESET}")
+                elif message["role"] == "model":  # for google
                     print(f"{GREEN}{message}{RESET}")
             else:
                 print(f"{GREEN}{message}{RESET}")

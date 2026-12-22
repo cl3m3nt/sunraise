@@ -3,7 +3,7 @@ from google import genai
 from google.genai import types
 from llm import LLMProvider
 from config import TOOL_SWITCH
-from config import BLUE, RESET
+from config import BLUE, GREEN, RESET
 from context import get_google_usage_metadata
 
 logger = logging.getLogger(__name__)
@@ -22,10 +22,17 @@ class GoogleProvider(LLMProvider):
 
     def __call__(self, conversation, mcp_managers: dict | None) -> str:
 
+        self.debug_conversation(conversation)
+
         # initial response
         response = self.client.models.generate_content(
             model=self.model, contents=conversation, config=self.config
         )
+
+        prepared_json_initial_response = {
+            "role": "assistant",
+            "content": response.candidates[0].content,
+        }
 
         self.last_context_metadata = get_google_usage_metadata(response)
 
@@ -39,7 +46,22 @@ class GoogleProvider(LLMProvider):
         if tool_calls:
 
             # tool_result definition
-            tool_results = []
+            temp = []
+
+            prepared_input_with_tools = {
+                "role": "model",
+                "parts": [
+                    {
+                        "function_call": {
+                            "args": tool_call.function_call.args,
+                            "id": tool_call.function_call.id,
+                            "name": tool_call.function_call.name,
+                        },
+                        "thought_signature": tool_call.thought_signature,
+                    }
+                    for tool_call in tool_calls
+                ],
+            }
 
             for tool_call in tool_calls:
 
@@ -55,6 +77,7 @@ class GoogleProvider(LLMProvider):
                         logger.info(f"{BLUE}tool_function:{tool_function}{RESET}")
                         result = tool_function(**tool_call_function.args)
                         logger.info(f"{BLUE} tools result:{result}{RESET}")
+                        temp.append({"name": tool_call_function.name, "result": result})
 
                     # ------------------------------------
                     # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for GREETINGS server
@@ -113,14 +136,27 @@ class GoogleProvider(LLMProvider):
                     else:
                         result = f"Error: unknown tool '{tool_call_function.name}'"
 
-                # all tool_result concatenated as prepared_tool_result
-                tool_results.append(
-                    types.Part.from_function_response(
-                        name=tool_call_function.name,
-                        response={"result": result},
-                    )
-                )
-                logger.info(f"{BLUE} tool results:{tool_results}{RESET}")
+            # all tool_result concatenated as prepared_tool_result
+            tool_results = {
+                "role": "user",
+                "parts": [
+                    {
+                        "function_response": {
+                            # "id": tool_call.function_call.id,
+                            "name": tool_call_result["name"],
+                            "response": {"result": tool_call_result["result"]},
+                        },
+                        # "thought_signature": tool_call.thought_signature
+                    }
+                    for tool_call_result in temp  # iterating over results
+                ],
+            }
+
+            # appending tool calls and results
+            # print(prepared_input_with_tools)
+            # print(tool_results)
+            # tool_calls_and_results = prepared_input_with_tools + tool_results
+            # print(tool_calls_and_results)
 
             # final response
             response_with_tool = self.client.models.generate_content(
@@ -128,18 +164,23 @@ class GoogleProvider(LLMProvider):
                 contents=[
                     *conversation,
                     response.candidates[0].content,
-                    types.Content(role="user", parts=tool_results),
+                    prepared_input_with_tools,
+                    tool_results,
                 ],
                 config=self.config,
             )
 
             self.last_context_metadata = get_google_usage_metadata(response)
 
-            return response_with_tool.text
-
+            return (
+                response_with_tool.text,
+                response_with_tool,
+                prepared_input_with_tools,
+                tool_results,
+            )
         else:
 
-            return response.text
+            return (response.text, response, prepared_json_initial_response, None)
 
     def extract_text(self, model_turn) -> str:
         """Extract Text from LLM response"""
@@ -275,3 +316,10 @@ class GoogleProvider(LLMProvider):
             types.Content(role="model", parts=[types.Part(text=budget_message)])
         )
         return budget_message
+
+    def debug_conversation(self, conversation):
+        for message in conversation:
+            if message["role"] == "user":
+                print(f"{BLUE}{message}{RESET}")
+            elif message["role"] == "assistant":
+                print(f"{GREEN}{message}{RESET}")
