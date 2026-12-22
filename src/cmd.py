@@ -25,12 +25,15 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
             save_conversation(
                 agent, serialized_conversation, conversation_uuid, timestamp
             )
-        if provider == "mistral":
-            # serialized_conversation = serialize_mistral_conversation(conversation)
+        elif provider == "mistral":
             timestamp = datetime.now().strftime("%Y-%m-%d")
             save_conversation(agent, conversation, conversation_uuid, timestamp)
 
         elif provider == "openai":
+            timestamp = datetime.now().strftime("%Y-%m-%d")
+            save_conversation(agent, conversation, conversation_uuid, timestamp)
+
+        elif provider == "openllm":
             timestamp = datetime.now().strftime("%Y-%m-%d")
             save_conversation(agent, conversation, conversation_uuid, timestamp)
 

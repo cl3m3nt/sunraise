@@ -324,7 +324,7 @@ class OpenAIProvider(LLMProvider):
         return budget_content, budget_message, conversation
 
     def debug_conversation(self, conversation):
-        print(conversation)
+        print("conversation from openai provider")
         for message in conversation:
             if message.get("role") is not None:
                 if message["role"] == "user":
