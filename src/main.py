@@ -662,9 +662,11 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a.react_call(
-                                        conversation, mcp_managers, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, mcp_managers, react)
                                 else:
                                     (
                                         agent_response_txt,
@@ -937,9 +939,6 @@ if __name__ == "__main__":
                     elif react:
                         # adding agent message for all providers
                         conversation.append(agent_message)
-
-                        # print("from main react")
-                        # print(conversation)
 
                     conversation_index = conversation_index + 1
 

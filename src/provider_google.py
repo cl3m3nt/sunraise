@@ -210,7 +210,7 @@ class GoogleProvider(LLMProvider):
 
     def react_call(self, conversation, mcp_managers, max_steps):
 
-        self.debug_conversation(conversation)
+        # self.debug_conversation(conversation)
 
         for step in range(1, max_steps + 1):
 
@@ -284,7 +284,8 @@ class GoogleProvider(LLMProvider):
                 # ------------------------------------
 
                 elif (
-                    tool_call.name == "greetings" or tool_call.name == "farewell"
+                    tool_call.function_call.name == "greetings"
+                    or tool_call.function_call.name == "farewell"
                 ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["greetings"].execute_tool
@@ -293,8 +294,14 @@ class GoogleProvider(LLMProvider):
                         result = tool_function(
                             "greetings", tool_call.function_call.args
                         )
+                        temp.append(
+                            {"name": tool_call.function_call.name, "result": result}
+                        )
                     elif tool_call.function_call.name == "farewell":
                         result = tool_function("farewell", tool_call.function_call.args)
+                        temp.append(
+                            {"name": tool_call.function_call.name, "result": result}
+                        )
 
                     print(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
@@ -303,16 +310,22 @@ class GoogleProvider(LLMProvider):
                 # ------------------------------------
 
                 elif (
-                    tool_call.name == "add" or tool_call.name == "multiply"
+                    tool_call.function_call.name == "add"
+                    or tool_call.function_call.name == "multiply"
                 ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["arithm"].execute_tool
 
                     if tool_call.function_call.name == "add":
                         result = tool_function("add", tool_call.function_call.args)
+                        temp.append(
+                            {"name": tool_call.function_call.name, "result": result}
+                        )
                     elif tool_call.function_call.name == "multiply":
                         result = tool_function("multiply", tool_call.function_call.args)
-
+                        temp.append(
+                            {"name": tool_call.function_call.name, "result": result}
+                        )
                     print(f"{BLUE} add/multiply result:{result}{RESET}")
 
                 # ------------------------------------
@@ -320,7 +333,7 @@ class GoogleProvider(LLMProvider):
                 # ------------------------------------
 
                 elif (
-                    tool_call.name == "get_calendar_events"
+                    tool_call.function_call.name == "get_calendar_events"
                 ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["calendar"].execute_tool
@@ -329,13 +342,16 @@ class GoogleProvider(LLMProvider):
                         result = tool_function(
                             "get_calendar_events", tool_call.function_call.args
                         )
-
+                    temp.append(
+                        {"name": tool_call.function_call.name, "result": result}
+                    )
                     print(f"{BLUE} get calendar events result:{result}{RESET}")
 
                 else:
-                    result = f"Error: unknown tool '{tool_call.name}'"
+                    result = f"Error: unknown tool '{tool_call.function_call.name}'"
 
                 print(f"  [observation {step}]: {result}")
+                # is this sill required ?
                 observation_parts.append(
                     types.Part.from_function_response(
                         name=tool_call.function_call.name, response={"result": result}
@@ -361,11 +377,9 @@ class GoogleProvider(LLMProvider):
             temp = [prepared_input_with_tools, tool_results]
             conversation = conversation + temp
 
-        budget_message = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize"
-        conversation.append(
-            types.Content(role="model", parts=[types.Part(text=budget_message)])
-        )
-        return budget_message
+        budget_content = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize"
+        budget_message = {"role": "model", "parts": [{"text": budget_content}]}
+        return budget_content, budget_message, conversation
 
     def debug_conversation(self, conversation):
         for message in conversation:

@@ -120,6 +120,7 @@ def do_commands(
 
     # Conversation
     elif user_prompt == "/conversation":
+        print(conversation)
         for message in conversation:
             if message.get("role") is not None:
                 if message["role"] == "user":
