@@ -25,14 +25,12 @@ class OpenAIProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
-        self.debug_conversation(conversation)
+        # self.debug_conversation(conversation)
 
         # initial response
         response = self.client.responses.create(
             model=self.model, instructions=self.config, input=conversation, tools=tools
         )
-
-        print("after first response call")
 
         texts = [
             part.text
@@ -146,7 +144,7 @@ class OpenAIProvider(LLMProvider):
 
                 tool_results.append(tool_result)
 
-            self.debug_conversation(conversation + prepared_input_with_tools)
+            # self.debug_conversation(conversation + prepared_input_with_tools)
 
             # final response
             response_with_tool = self.client.responses.create(
@@ -202,7 +200,7 @@ class OpenAIProvider(LLMProvider):
                 tools=tools,
             )
 
-            self.last_context_metadata = get_openai_usage_metadata(response)
+            # self.last_context_metadata = get_openai_usage_metadata(response)
 
             # Defining model turn
             model_turn = response
