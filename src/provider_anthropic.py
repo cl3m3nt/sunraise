@@ -25,7 +25,7 @@ class AnthropicProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
-        self.debug_conversation(conversation)
+        # self.debug_conversation(conversation)
 
         # initial response
         response = self.client.messages.create(
@@ -192,7 +192,7 @@ class AnthropicProvider(LLMProvider):
         # defining tool from self.args
         tools = list(self.args)
 
-        self.debug_conversation(conversation)
+        # self.debug_conversation(conversation)
 
         for step in range(1, max_steps + 1):
 
@@ -320,8 +320,7 @@ class AnthropicProvider(LLMProvider):
 
         budget_content = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize."
         budget_message = {"role": "user", "content": budget_content}
-        conversation.append(budget_message)
-        return budget_content
+        return budget_content, budget_message, conversation
 
     def debug_conversation(self, conversation):
         for message in conversation:
