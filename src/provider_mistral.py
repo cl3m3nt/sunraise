@@ -343,8 +343,8 @@ class MistralProvider(LLMProvider):
 
         budget_content = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize."
         budget_message = {"role": "assistant", "content": budget_content}
-        conversation.append(budget_message)
-        return budget_content
+        # conversation.append(budget_message)
+        return budget_content, budget_message, conversation
 
     def debug_non_react(
         self,
