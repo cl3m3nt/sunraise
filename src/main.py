@@ -674,6 +674,7 @@ if __name__ == "__main__":
 
                             console.print("[green]✓ Agent response received![/green]")
 
+                        # google has different message format with parts
                         agent_message = {
                             "role": "model",
                             "parts": [{"text": agent_response_txt}],

@@ -260,9 +260,6 @@ class GoogleProvider(LLMProvider):
                     ],
                 }
 
-            print("\n")
-            print("here")
-
             # Otherwise execute each requested tool and feed observations back.
             observation_parts = []
             for tool_call in tool_calls:

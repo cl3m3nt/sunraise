@@ -50,6 +50,13 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
         timestamp = datetime.now().strftime("%Y-%m-%d")
         save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
 
+    elif provider == "google":
+        serialized_google_conversation = serialize_google_conversation(conversation)
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+        save_conversation(
+            agent, serialized_google_conversation, conversation_uuid, timestamp
+        )
+
     elif provider == "openai":
         timestamp = datetime.now().strftime("%Y-%m-%d")
         save_conversation(agent, conversation, conversation_uuid, timestamp)
