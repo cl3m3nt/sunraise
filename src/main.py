@@ -522,7 +522,7 @@ if __name__ == "__main__":
                 user_message = {"role": "user", "content": user_prompt}
             elif provider == "dummy":
                 user_message = user_prompt
-            elif provider == "google":
+            elif provider == "google":  # google has different message format with parts
                 user_message = {"role": "user", "parts": [{"text": user_prompt}]}
             elif provider == "openllm":
                 user_message = {"role": "user", "content": user_prompt}
@@ -666,9 +666,11 @@ if __name__ == "__main__":
                                         conversation, mcp_managers, react
                                     )
                                 else:
-                                    agent_response = a.react_call(
-                                        conversation, None, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, None, react)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -934,6 +936,9 @@ if __name__ == "__main__":
                     elif react:
                         # adding agent message for all providers
                         conversation.append(agent_message)
+
+                        # print("from main react")
+                        # print(conversation)
 
                     conversation_index = conversation_index + 1
 

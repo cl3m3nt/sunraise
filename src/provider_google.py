@@ -29,8 +29,9 @@ class GoogleProvider(LLMProvider):
             model=self.model, contents=conversation, config=self.config
         )
 
+        # this has to be re-evaluated with regard to google gemini expected API
         prepared_json_initial_response = {
-            "role": "assistant",
+            "role": "model",
             "content": response.candidates[0].content,
         }
 
@@ -179,6 +180,8 @@ class GoogleProvider(LLMProvider):
             )
         else:
 
+            print(response.text)
+
             return (response.text, response, prepared_json_initial_response, None)
 
     def extract_text(self, model_turn) -> str:
@@ -196,17 +199,18 @@ class GoogleProvider(LLMProvider):
     def extract_function_calls(self, model_turn):
         """Extract the function_call part of a LLM (Actions)"""
 
-        function_calls = []
+        tool_calls = []
 
         for part in model_turn.parts:
 
             if getattr(part, "function_call", None):
-                function_call = part.function_call
-                function_calls.append(function_call)
+                tool_calls.append(part)
 
-        return function_calls
+        return tool_calls
 
     def react_call(self, conversation, mcp_managers, max_steps):
+
+        self.debug_conversation(conversation)
 
         for step in range(1, max_steps + 1):
 
@@ -222,48 +226,78 @@ class GoogleProvider(LLMProvider):
             print(f"{BLUE}--- model turn {step} ---{RESET}")
 
             # Record the model's turn
-            conversation.append(model_turn)
 
             # The text part from model
             thought = self.extract_text(model_turn)
 
             # Multiple or parallel function calls
-            function_calls = self.extract_function_calls(model_turn)
+            tool_calls = self.extract_function_calls(model_turn)
 
             if thought:
                 print(f"  [thought {step}]: {thought}")
 
             # No tool calls -> the model is done reasoning, this is the answer.
-            if not function_calls:
-                return thought or response.text
+            if not tool_calls:
+                return thought or response.text, response, conversation
+
+            if tool_calls:
+
+                # tool_result definition
+                temp = []
+
+                prepared_input_with_tools = {
+                    "role": "model",
+                    "parts": [
+                        {
+                            "function_call": {
+                                "args": tool_call.function_call.args,
+                                "id": tool_call.function_call.id,
+                                "name": tool_call.function_call.name,
+                            },
+                            "thought_signature": tool_call.thought_signature,
+                        }
+                        for tool_call in tool_calls
+                    ],
+                }
+
+            print("\n")
+            print("here")
 
             # Otherwise execute each requested tool and feed observations back.
             observation_parts = []
-            for fc in function_calls:
-                print(f"  [action {step}]: {fc.name}({dict(fc.args)})")
+            for tool_call in tool_calls:
+                print(
+                    f"  [action {step}]: {tool_call.function_call.name}({dict(tool_call.function_call.args)})"
+                )
 
-                if fc.name in TOOL_SWITCH:
-                    tool_function = TOOL_SWITCH.get(fc.name)
+                if tool_call.function_call.name in TOOL_SWITCH:
+                    tool_function = TOOL_SWITCH.get(tool_call.function_call.name)
 
                     try:
-                        result = tool_function(**fc.args)
+                        result = tool_function(**tool_call.function_call.args)
+                        temp.append(
+                            {"name": tool_call.function_call.name, "result": result}
+                        )
+
                     except Exception as exc:  # surface tool errors back to the model
-                        result = f"Error in ReAct loop while running {fc.name}: {exc}"
+                        result = f"Error in ReAct loop while running {tool_call.function_call.name}: {exc}"
 
                 # ------------------------------------
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for GREETINGS server
                 # ------------------------------------
 
                 elif (
-                    fc.name == "greetings" or fc.name == "farewell"
+                    tool_call.name == "greetings" or tool_call.name == "farewell"
                 ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["greetings"].execute_tool
 
-                    if fc.name == "greetings":
-                        result = tool_function("greetings", fc.args)
-                    elif fc.name == "farewell":
-                        result = tool_function("farewell", fc.args)
+                    if tool_call.function_call.name == "greetings":
+                        result = tool_function(
+                            "greetings", tool_call.function_call.args
+                        )
+                    elif tool_call.function_call.name == "farewell":
+                        result = tool_function("farewell", tool_call.function_call.args)
 
                     print(f"{BLUE} greeting/farewell result:{result}{RESET}")
 
@@ -272,15 +306,15 @@ class GoogleProvider(LLMProvider):
                 # ------------------------------------
 
                 elif (
-                    fc.name == "add" or fc.name == "multiply"
+                    tool_call.name == "add" or tool_call.name == "multiply"
                 ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["arithm"].execute_tool
 
-                    if fc.name == "add":
-                        result = tool_function("add", fc.args)
-                    elif fc.name == "multiply":
-                        result = tool_function("multiply", fc.args)
+                    if tool_call.function_call.name == "add":
+                        result = tool_function("add", tool_call.function_call.args)
+                    elif tool_call.function_call.name == "multiply":
+                        result = tool_function("multiply", tool_call.function_call.args)
 
                     print(f"{BLUE} add/multiply result:{result}{RESET}")
 
@@ -288,27 +322,47 @@ class GoogleProvider(LLMProvider):
                 # INSTANTIATING TOOL_FUNCTION FROM MCP_MANAGER for CALENDAR server
                 # ------------------------------------
 
-                elif (fc.name == "get_calendar_events") and mcp_managers is not None:
+                elif (
+                    tool_call.name == "get_calendar_events"
+                ) and mcp_managers is not None:
 
                     tool_function = mcp_managers["calendar"].execute_tool
 
-                    if fc.name == "get_calendar_events":
-                        result = tool_function("get_calendar_events", fc.args)
+                    if tool_call.function_call.name == "get_calendar_events":
+                        result = tool_function(
+                            "get_calendar_events", tool_call.function_call.args
+                        )
 
                     print(f"{BLUE} get calendar events result:{result}{RESET}")
 
                 else:
-                    result = f"Error: unknown tool '{fc.name}'"
+                    result = f"Error: unknown tool '{tool_call.name}'"
 
                 print(f"  [observation {step}]: {result}")
                 observation_parts.append(
                     types.Part.from_function_response(
-                        name=fc.name, response={"result": result}
+                        name=tool_call.function_call.name, response={"result": result}
                     )
                 )
 
-            # Observations are sent back as a user turn for the next iteration.
-            conversation.append(types.Content(role="user", parts=observation_parts))
+            # all tool_result concatenated as prepared_tool_result
+            tool_results = {
+                "role": "user",
+                "parts": [
+                    {
+                        "function_response": {
+                            # "id": tool_call.function_call.id,
+                            "name": tool_call_result["name"],
+                            "response": {"result": tool_call_result["result"]},
+                        },
+                        # "thought_signature": tool_call.thought_signature
+                    }
+                    for tool_call_result in temp  # iterating over results
+                ],
+            }
+
+            temp = [prepared_input_with_tools, tool_results]
+            conversation = conversation + temp
 
         budget_message = "Reached the maximum number of reasoning steps without a final answer. Ask to finalize"
         conversation.append(
@@ -320,5 +374,5 @@ class GoogleProvider(LLMProvider):
         for message in conversation:
             if message["role"] == "user":
                 print(f"{BLUE}{message}{RESET}")
-            elif message["role"] == "assistant":
+            elif message["role"] == "model":
                 print(f"{GREEN}{message}{RESET}")
