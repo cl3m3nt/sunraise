@@ -27,9 +27,6 @@ class AnthropicProvider(LLMProvider):
 
         self.debug_conversation(conversation)
 
-        # print(f"{BLUE}input conversation{RESET}")
-        # print(conversation)
-
         # initial response
         response = self.client.messages.create(
             model=self.model,
@@ -47,9 +44,6 @@ class AnthropicProvider(LLMProvider):
             "role": "assistant",
             "content": response.content,
         }
-
-        # print(f"{BLUE}initial response json prepared{RESET}")
-        # print(prepared_json_initial_response)
 
         self.last_context_metadata = get_anthropic_usage_metadata(response)
 

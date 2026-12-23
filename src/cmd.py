@@ -25,6 +25,14 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
             save_conversation(
                 agent, serialized_conversation, conversation_uuid, timestamp
             )
+
+        elif provider == "google":
+            serialized_google_conversation = serialize_google_conversation(conversation)
+            timestamp = datetime.now().strftime("%Y-%m-%d")
+            save_conversation(
+                agent, serialized_google_conversation, conversation_uuid, timestamp
+            )
+
         elif provider == "mistral":
             timestamp = datetime.now().strftime("%Y-%m-%d")
             save_conversation(agent, conversation, conversation_uuid, timestamp)
@@ -41,6 +49,13 @@ def do_quit(conversation, conversation_uuid, react, provider, agent):
         serialized_conversation = serialize_anthropic_conversation(conversation)
         timestamp = datetime.now().strftime("%Y-%m-%d")
         save_conversation(agent, serialized_conversation, conversation_uuid, timestamp)
+
+    elif provider == "google":
+        serialized_google_conversation = serialize_google_conversation(conversation)
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+        save_conversation(
+            agent, serialized_google_conversation, conversation_uuid, timestamp
+        )
 
     elif provider == "openai":
         timestamp = datetime.now().strftime("%Y-%m-%d")
@@ -105,13 +120,16 @@ def do_commands(
 
     # Conversation
     elif user_prompt == "/conversation":
+        print(conversation)
         for message in conversation:
             if message.get("role") is not None:
                 if message["role"] == "user":
                     print(f"{BLUE}{message}{RESET}")
-                elif message["role"] == "tool":
-                    print(f"{GREEN}{message}{RESET}")
                 elif message["role"] == "assistant":
+                    print(f"{GREEN}{message}{RESET}")
+                elif message["role"] == "tool":  # for mistral/openllm
+                    print(f"{GREEN}{message}{RESET}")
+                elif message["role"] == "model":  # for google
                     print(f"{GREEN}{message}{RESET}")
             else:
                 print(f"{GREEN}{message}{RESET}")

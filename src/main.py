@@ -522,7 +522,7 @@ if __name__ == "__main__":
                 user_message = {"role": "user", "content": user_prompt}
             elif provider == "dummy":
                 user_message = user_prompt
-            elif provider == "google":
+            elif provider == "google":  # google has different message format with parts
                 user_message = {"role": "user", "parts": [{"text": user_prompt}]}
             elif provider == "openllm":
                 user_message = {"role": "user", "content": user_prompt}
@@ -637,9 +637,19 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a(conversation, mcp_managers)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, mcp_managers)
                                 else:
-                                    agent_response = a(conversation, None)
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        json_initial_response,
+                                        agent_prepared_tools_result,
+                                    ) = a(conversation, None)
 
                             console.print("[green]✓ Agent response received![/green]")
 
@@ -652,19 +662,24 @@ if __name__ == "__main__":
                                 spinner_style="yellow",
                             ):
                                 if mcp == "yes":
-                                    agent_response = a.react_call(
-                                        conversation, mcp_managers, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, mcp_managers, react)
                                 else:
-                                    agent_response = a.react_call(
-                                        conversation, None, react
-                                    )
+                                    (
+                                        agent_response_txt,
+                                        agent_response,
+                                        conversation,
+                                    ) = a.react_call(conversation, None, react)
 
                             console.print("[green]✓ Agent response received![/green]")
 
+                        # google has different message format with parts
                         agent_message = {
                             "role": "model",
-                            "parts": [{"text": agent_response}],
+                            "parts": [{"text": agent_response_txt}],
                         }
 
                     # ---------------------------------------------------------------------------
@@ -882,45 +897,48 @@ if __name__ == "__main__":
                     # ---------------------------------------------------------------------------
 
                     # appending agent_message to full conversation
-                    if provider != "google":
-                        if react is None:
-                            if (
-                                agent_prepared_tools_result is not None
-                                and provider != "openai"
-                            ):
-                                # add for every provider tool call
-                                conversation.append(json_initial_response)
 
-                                if provider == "anthropic":
-                                    conversation.append(agent_prepared_tools_result)
+                    if react is None:
+                        if (
+                            agent_prepared_tools_result is not None
+                            and provider != "openai"
+                        ):
+                            # add for every provider tool call
+                            conversation.append(json_initial_response)
 
-                                elif provider == "mistral":
-                                    # conversation.append(agent_prepared_tools_result)
-                                    # iterating over tool_results to append to conversation
-                                    for result in agent_prepared_tools_result:
-                                        conversation.append(result)
+                            if provider == "anthropic":
+                                conversation.append(agent_prepared_tools_result)
 
-                                elif provider == "openllm":
-                                    # conversation.append(agent_prepared_tools_result)
-                                    # iterating over tool_results to append to conversation
-                                    for result in agent_prepared_tools_result:
-                                        conversation.append(result)
-
-                            elif (
-                                agent_prepared_tools_result is not None
-                                and provider == "openai"
-                            ):
-                                for tool_call in json_initial_response:
-                                    conversation.append(tool_call)
+                            elif provider == "mistral":
+                                # conversation.append(agent_prepared_tools_result)
+                                # iterating over tool_results to append to conversation
                                 for result in agent_prepared_tools_result:
                                     conversation.append(result)
 
-                            # adding agent message for all providers
-                            conversation.append(agent_message)
+                            elif provider == "openllm":
+                                # conversation.append(agent_prepared_tools_result)
+                                # iterating over tool_results to append to conversation
+                                for result in agent_prepared_tools_result:
+                                    conversation.append(result)
 
-                        elif react:
-                            # adding agent message for all providers
-                            conversation.append(agent_message)
+                            elif provider == "google":
+                                conversation.append(agent_prepared_tools_result)
+
+                        elif (
+                            agent_prepared_tools_result is not None
+                            and provider == "openai"
+                        ):
+                            for tool_call in json_initial_response:
+                                conversation.append(tool_call)
+                            for result in agent_prepared_tools_result:
+                                conversation.append(result)
+
+                        # adding agent message for all providers
+                        conversation.append(agent_message)
+
+                    elif react:
+                        # adding agent message for all providers
+                        conversation.append(agent_message)
 
                     conversation_index = conversation_index + 1
 
