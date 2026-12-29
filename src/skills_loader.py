@@ -66,7 +66,7 @@ def parse_skill(skill_path: str):
             if lines[i].strip() == "---":  # skill metadata end
                 yaml_block = "\n".join(lines[1:i])
                 metadata = yaml.safe_load(yaml_block)
-                body = "\n".join(lines[i + 1 : len(lines) - 1])
+                body = "\n".join(lines[i + 1 :])
                 msg = f"{GREEN}Successful skill metadata and body extraction{RESET}\n"
                 break
 
